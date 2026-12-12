@@ -28,6 +28,21 @@ def pulisci_testo(val, fallback=""):
     s = str(val).strip()
     return s if s and s.lower() not in ("none", "null", "unknown") else fallback
 
+def estrai_data_reale(raw_date, fallback="Recent"):
+    """Estrae una data YYYY-MM-DD reale da stringhe ISO, timestamp o date testuali."""
+    if not raw_date:
+        return fallback
+    if isinstance(raw_date, (int, float)):
+        try:
+            ts = raw_date / 1000.0 if raw_date > 1e11 else raw_date
+            return datetime.utcfromtimestamp(ts).strftime("%Y-%m-%d")
+        except Exception:
+            return fallback
+    s = str(raw_date).strip()
+    if len(s) >= 10 and s[4] == "-" and s[7] == "-":
+        return s[:10]
+    return fallback
+
 def carica_storico():
     if os.path.exists("storico_eventi.json"):
         try:
@@ -45,7 +60,7 @@ def salva_storico(storico):
     with open("storico_eventi.json", "w", encoding="utf-8") as f:
         json.dump(storico, f, indent=2, ensure_ascii=False)
 
-def aggiungi_evento(storico, nuovi_eventi, ev_id, tipo, lista, player, titolo, dettaglio, punti, url="", livello=""):
+def aggiungi_evento(storico, nuovi_eventi, ev_id, tipo, lista, player, titolo, dettaglio, punti, url="", livello="", data_reale=None):
     player_clean = pulisci_testo(player)
     titolo_clean = pulisci_testo(titolo)
     if not player_clean or not titolo_clean:
@@ -53,7 +68,7 @@ def aggiungi_evento(storico, nuovi_eventi, ev_id, tipo, lista, player, titolo, d
     if ev_id in storico["ids"]:
         return
 
-    oggi = datetime.now().strftime("%Y-%m-%d")
+    data_finale = estrai_data_reale(data_reale, fallback="Recent")
     evento = {
         "id": ev_id,
         "tipo": tipo,
@@ -64,7 +79,7 @@ def aggiungi_evento(storico, nuovi_eventi, ev_id, tipo, lista, player, titolo, d
         "dettaglio": pulisci_testo(dettaglio, f"{lista} ({punti:+d} pts)"),
         "punti": int(punti),
         "url": pulisci_testo(url),
-        "data": oggi,
+        "data": data_finale,
         "timestamp": int(time.time())
     }
     storico["ids"].append(ev_id)
@@ -178,7 +193,8 @@ def check_creators_gd(creators, storico, nuovi_eventi):
                     "CREATOR_RATE", "GD Official", nome_uff,
                     f"{lvl_name} got {rate_label}!",
                     f"New {rate_label} level by {nome_uff} (+{pts} pts)",
-                    pts, url=lvl_url, livello=lvl_name
+                    pts, url=lvl_url, livello=lvl_name,
+                    data_reale=datetime.now().strftime("%Y-%m-%d")
                 )
     except Exception as e:
         print(f"Errore GD Creators: {e}")
@@ -204,13 +220,14 @@ def genera_tutto():
                 d_name = pulisci_testo(d.get("name"))
                 pos = d.get("position", 150)
                 vid = d.get("video") or f"https://pointercrate.com/demonlist/{pos}/"
+                data_ev = d.get("created_at") or d.get("date")
                 if d_id and verifier and d_name and pos <= 150:
                     aggiungi_evento(
                         storico, nuovi_eventi, f"pc_ver_{d_id}",
                         "VERIFICATION", "Pointercrate", verifier,
                         f"Verified {d_name} (#{pos})",
                         f"New Pointercrate #{pos} Verification (+40 pts)",
-                        40, url=vid, livello=d_name
+                        40, url=vid, livello=d_name, data_reale=data_ev
                     )
 
         r_rec = requests.get("https://pointercrate.com/api/v1/records/?status=APPROVED&limit=20", headers=headers, timeout=10)
@@ -225,6 +242,7 @@ def genera_tutto():
                 pos = demon_info.get("position", 150)
                 prog = rec.get("progress", 100)
                 vid = rec.get("video") or f"https://pointercrate.com/demonlist/{pos}/"
+                data_ev = rec.get("date") or rec.get("submitted_at") or rec.get("created_at")
 
                 if not rec_id or not player_name or not demon_name:
                     continue
@@ -250,7 +268,7 @@ def genera_tutto():
                     aggiungi_evento(
                         storico, nuovi_eventi, f"pc_rec_{rec_id}",
                         "RECORD", "Pointercrate", player_name, titolo, dettaglio,
-                        pts, url=vid, livello=demon_name
+                        pts, url=vid, livello=demon_name, data_reale=data_ev
                     )
                 elif 95 <= prog < 100 and pos <= 20:
                     aggiungi_evento(
@@ -258,7 +276,7 @@ def genera_tutto():
                         "FAIL", "Pointercrate", player_name,
                         f"{prog}% Fail on {demon_name}",
                         f"Late fail on Pointercrate #{pos} (-5 pts)",
-                        -5, url=vid, livello=demon_name
+                        -5, url=vid, livello=demon_name, data_reale=data_ev
                     )
     except Exception as e:
         print(f"Errore Pointercrate: {e}")
@@ -284,13 +302,14 @@ def genera_tutto():
                 lvl_obj = s.get("level", {})
                 lvl_name = pulisci_testo(lvl_obj.get("name"))
                 vid = s.get("video_url") or "https://aredl.net/"
+                data_ev = s.get("updated_at") or s.get("created_at") or s.get("submitted_at")
                 if sub_id and u_name and lvl_name:
                     aggiungi_evento(
                         storico, nuovi_eventi, f"aredl_sub_{sub_id}",
                         "RECORD", "AREDL", u_name,
                         f"Beat {lvl_name} (AREDL)",
                         "Extreme Demon completion (+6 pts)",
-                        6, url=vid, livello=lvl_name
+                        6, url=vid, livello=lvl_name, data_reale=data_ev
                     )
     except Exception as e:
         print(f"Errore AREDL: {e}")
@@ -315,6 +334,7 @@ def genera_tutto():
                 d_name = pulisci_testo(r.get("demon", {}).get("name"))
                 pos = r.get("demon", {}).get("position", 50)
                 vid = r.get("video") or "https://pemonlist.com/"
+                data_ev = r.get("date") or r.get("created_at") or r.get("submitted_at")
                 if p_name and d_name:
                     pts = 25 if pos <= 25 else 12
                     aggiungi_evento(
@@ -322,7 +342,7 @@ def genera_tutto():
                         "RECORD", "Pemonlist", p_name,
                         f"Cleared {d_name} (#{pos})",
                         f"Pemonlist #{pos} completion (+{pts} pts)",
-                        pts, url=vid, livello=d_name
+                        pts, url=vid, livello=d_name, data_reale=data_ev
                     )
     except Exception as e:
         print(f"Errore Pemonlist: {e}")
@@ -342,6 +362,7 @@ def genera_tutto():
                 c_name = pulisci_testo(r.get("challenge", {}).get("name"))
                 pos = r.get("challenge", {}).get("position", 50)
                 vid = r.get("video") or "https://challengelist.gd/"
+                data_ev = r.get("date") or r.get("created_at")
                 if r_id and p_name and c_name:
                     pts = 20 if pos <= 25 else 10
                     aggiungi_evento(
@@ -349,7 +370,7 @@ def genera_tutto():
                         "RECORD", "Challenge List", p_name,
                         f"Completed {c_name} (#{pos})",
                         f"Challenge List #{pos} record (+{pts} pts)",
-                        pts, url=vid, livello=c_name
+                        pts, url=vid, livello=c_name, data_reale=data_ev
                     )
     except Exception as e:
         print(f"Errore Challenge List: {e}")
@@ -367,6 +388,7 @@ def genera_tutto():
                 wr_holder = item.get("wr", {}).get("player")
                 lvl_name = pulisci_testo(item.get("name"))
                 vid = item.get("wr", {}).get("video") or "https://impossiblelevels.com/"
+                data_ev = item.get("wr", {}).get("date") or item.get("updated_at")
                 if wr_holder and lvl_name:
                     ev_id = f"ill_wr_{idx}_{wr_holder.lower()}"
                     aggiungi_evento(
@@ -374,7 +396,7 @@ def genera_tutto():
                         "RECORD", "ILL", wr_holder,
                         f"ILL World Record on {lvl_name}",
                         f"ILL #{idx} World Record (+15 pts)",
-                        15, url=vid, livello=lvl_name
+                        15, url=vid, livello=lvl_name, data_reale=data_ev
                     )
     except Exception as e:
         print(f"Errore ILL: {e}")
