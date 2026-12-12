@@ -1048,5 +1048,40 @@
 
   init();
 </script>
+<!-- FINESTRA DETTAGLI NEWS -->
+<div id="fgd-news-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="panel-box" style="max-width:460px; width:100%; border-color:var(--gold); margin:0;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="modal-badge" class="badge verif">EVENT</span>
+      <span id="modal-pts" class="pts-pill pts-pos">+0 pts</span>
+    </div>
+    <h3 id="modal-title" style="margin:12px 0 6px; color:var(--gold);">Titolo</h3>
+    <div id="modal-meta" class="subtext" style="margin-bottom:10px;">Giocatore • Lista • Data</div>
+    <p id="modal-desc" style="font-size:0.95rem; line-height:1.45; margin-bottom:16px;"></p>
+    <div style="display:flex; gap:8px;">
+      <a id="modal-link" href="#" target="_blank" class="gd-btn green" style="flex:1; text-align:center; text-decoration:none;">Apri Video / Scheda</a>
+      <button class="gd-btn red" onclick="document.getElementById('fgd-news-modal').classList.add('hidden')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.openNewsModal = function(idx) {
+    const list = currentFilter === 'ALL' ? db.news : db.news.filter(n => n.tipo === currentFilter || (currentFilter === 'RATE' && n.tipo === 'CREATOR_RATE'));
+    const n = list[idx];
+    if (!n) return;
+    document.getElementById('modal-badge').innerText = (n.lista || n.tipo || 'EVENT').toUpperCase();
+    const sign = n.punti >= 0 ? '+' : '';
+    const ptsEl = document.getElementById('modal-pts');
+    ptsEl.innerText = `${sign}${n.punti} pts`;
+    ptsEl.className = `pts-pill ${n.punti >= 0 ? 'pts-pos' : 'pts-neg'}`;
+    document.getElementById('modal-title').innerText = n.titolo;
+    document.getElementById('modal-meta').innerText = `${n.player} • ${n.data || 'Recent'}`;
+    document.getElementById('modal-desc').innerText = n.dettaglio || '';
+    const linkBtn = document.getElementById('modal-link');
+    if (n.url) { linkBtn.href = n.url; linkBtn.classList.remove('hidden'); }
+    else { linkBtn.classList.add('hidden'); }
+    document.getElementById('fgd-news-modal').classList.remove('hidden');
+  };
 </body>
 </html>
