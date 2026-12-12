@@ -493,14 +493,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable_RzYi7de7BuJWQcXzDgMctg_gG8ZNScI';
     if (mode === 'login') {
       document.getElementById('btn-mode-login').classList.add('active');
       document.getElementById('btn-mode-signup').classList.remove('active');
-      document.getElementById('signup-antispam').classList.add('hidden');
       document.getElementById('auth-submit-btn').innerText = 'Login & Play';
     } else {
       document.getElementById('btn-mode-signup').classList.add('active');
       document.getElementById('btn-mode-login').classList.remove('active');
-      document.getElementById('signup-antispam').classList.remove('hidden');
       document.getElementById('auth-submit-btn').innerText = 'Create Account';
-      generateCaptcha();
     }
   }
 
