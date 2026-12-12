@@ -4,578 +4,1046 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FantaGD - Geometry Dash Fantasy League</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-top: #0044cc;
-      --bg-bottom: #001a66;
-      --panel-bg: #162b75;
-      --panel-dark: #0c1847;
-      --border-black: #060b24;
-      --gd-green: #52ff18;
-      --gd-green-dark: #2ba800;
-      --gd-cyan: #00e5ff;
-      --gd-gold: #ffd000;
-      --gd-red: #ff3b3b;
-      --gd-red-dark: #a80000;
+      --bg-top: #0044aa;
+      --bg-bot: #001a4d;
+      --panel: #002868;
+      --panel-light: #00388c;
+      --gold: #ffcc00;
+      --green: #00e639;
+      --red: #ff3333;
+      --orb: #00e5ff;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; user-select: none; }
     body {
-      font-family: 'Fredoka', system-ui, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.06) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(255,255,255,0.06) 2px, transparent 2px),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+      background-size: 40px 40px, 40px 40px, 100% 100%;
       color: #ffffff;
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255,255,255,0.06) 2px, transparent 2px),
-        linear-gradient(to bottom, rgba(255,255,255,0.06) 2px, transparent 2px);
-      background-size: 48px 48px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .gd-title {
-      font-family: 'Luckiest Guy', cursive, sans-serif;
-      font-size: 2.3rem;
-      letter-spacing: 2px;
-      margin: 0;
-      background: linear-gradient(180deg, #fff700 0%, #ff9900 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0px 4px 0px #000000) drop-shadow(0px -1px 0px #000000);
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      background: var(--panel);
+      border: 4px solid #000;
+      box-shadow: inset 0 4px 0 rgba(255,255,255,0.2), 0 6px 0 #000;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
     }
-
-    .cube-icon {
-      width: 42px;
-      height: 42px;
-      background: var(--gd-green);
-      border: 4px solid #000;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .gd-cube {
+      width: 44px; height: 44px;
+      background: #00ff44;
+      border: 3px solid #000;
       border-radius: 6px;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 4px 0 rgba(255,255,255,0.5), 0 4px 0 #000;
+      position: relative;
+      box-shadow: inset 0 0 0 4px #00ccff;
       flex-shrink: 0;
     }
-    .cube-eyes { display: flex; gap: 6px; margin-bottom: 4px; }
-    .cube-eye { width: 7px; height: 7px; background: var(--gd-cyan); border: 2px solid #000; }
-    .cube-mouth { width: 20px; height: 5px; background: var(--gd-cyan); border: 2px solid #000; }
-
-    header {
-      background: var(--panel-bg);
-      border: 4px solid var(--border-black);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-      box-shadow: inset 0 4px 0 rgba(255,255,255,0.2), 0 6px 0 var(--border-black);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    .gd-cube::before, .gd-cube::after {
+      content: ''; position: absolute; top: 10px; width: 7px; height: 7px; background: #000;
     }
-
-    .budget-box {
-      background: var(--panel-dark);
-      border: 3px solid var(--border-black);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 1.05rem;
+    .gd-cube::before { left: 8px; }
+    .gd-cube::after { right: 8px; }
+    .gd-mouth {
+      position: absolute; bottom: 8px; left: 8px; right: 8px; height: 5px; background: #000;
+    }
+    h1 {
+      font-weight: 900;
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff200, #ff8800);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #000);
+    }
+    .active-league-pill {
+      display: inline-block;
+      background: #001538;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stats-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      background: #001538;
+      border: 3px solid #000;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
       flex-wrap: wrap;
-      box-shadow: inset 0 3px 0 rgba(0,0,0,0.5);
     }
-
     .orb-icon {
       display: inline-block;
-      width: 18px;
-      height: 18px;
+      width: 16px; height: 16px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #00e5ff 45%, #0066ff 100%);
+      background: radial-gradient(circle at 30% 30%, #ffffff, var(--orb) 50%, #0066cc);
       border: 2px solid #000;
       vertical-align: middle;
-      box-shadow: 0 0 8px #00e5ff;
     }
-
-    button {
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #fff;
-      text-shadow: 1.5px 1.5px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-      border: 3px solid #000;
-      border-radius: 12px;
-      padding: 10px 16px;
-      cursor: pointer;
-      box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 4px 0 #000;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 1px 0 #000;
-    }
-
-    button.active {
-      background: linear-gradient(180deg, var(--gd-green) 0%, var(--gd-green-dark) 100%);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      filter: grayscale(0.6);
-    }
-
-    .btn-buy {
-      background: linear-gradient(180deg, var(--gd-green) 0%, var(--gd-green-dark) 100%);
-      padding: 8px 14px;
-    }
-
-    .btn-sell {
-      background: linear-gradient(180deg, var(--gd-red) 0%, var(--gd-red-dark) 100%);
-      padding: 8px 14px;
-    }
-
-    .btn-star {
-      background: linear-gradient(180deg, #ffe600 0%, #d97706 100%);
-      padding: 8px 12px;
-    }
-
-    .btn-reset {
-      background: linear-gradient(180deg, #64748b 0%, #334155 100%);
-      font-size: 0.85rem;
-      padding: 8px 12px;
-    }
-
     .tabs {
       display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
-
-    .search {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 3px solid #000;
-      background: var(--panel-dark);
+    .gd-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
       color: #fff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
-      margin-bottom: 16px;
-      box-shadow: inset 0 4px 0 rgba(0,0,0,0.5);
+      background: var(--panel-light);
+      border: 3px solid #000;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.25), 0 4px 0 #000;
+      text-shadow: 0 2px 0 #000;
+      transition: transform 0.05s;
     }
-    .search::placeholder { color: #7dd3fc; }
+    .gd-btn:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.25), 0 1px 0 #000; }
+    .gd-btn.active { background: var(--gold); color: #000; text-shadow: none; }
+    .gd-btn.green { background: var(--green); color: #000; text-shadow: none; }
+    .gd-btn.red { background: var(--red); color: #fff; }
+    .gd-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
+    .search-input {
+      width: 100%;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      border: 3px solid #000;
+      border-radius: 10px;
+      background: #001538;
+      color: #fff;
+      margin-bottom: 12px;
+      user-select: text;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
     }
-
     .card {
-      background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+      background: var(--panel);
       border: 3px solid #000;
-      border-radius: 14px;
-      padding: 14px 16px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.15), 0 4px 0 #000;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 2px solid #000;
+      font-weight: 800;
+      display: inline-block;
+      margin-left: 4px;
+    }
+    .badge.underdog { background: #00e639; color: #000; }
+    .badge.cap { background: var(--gold); color: #000; }
+    .badge.verif { background: var(--gold); color: #000; }
+    .badge.record { background: var(--green); color: #000; }
+    .badge.fail { background: var(--red); color: #fff; }
+    .badge.rate { background: var(--orb); color: #000; }
+
+    .subtext { font-size: 0.82rem; color: #93c5fd; margin-top: 3px; }
+    .hidden { display: none !important; }
+    .panel-box {
+      background: var(--panel);
+      border: 3px solid #000;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.15), 0 4px 0 #000;
+    }
+    .feed-item {
+      background: #001538;
+      border: 2px solid #000;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: inset 0 3px 0 rgba(255,255,255,0.2), 0 5px 0 #000;
+      flex-wrap: wrap;
     }
-
-    .player-name {
-      font-size: 1.15rem;
-      text-shadow: 1.5px 1.5px 0 #000;
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      padding: 3px 7px;
-      border-radius: 6px;
+    .pts-pill {
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 8px;
       border: 2px solid #000;
-      margin-left: 6px;
-      text-shadow: 1px 1px 0 #000;
-      display: inline-block;
+      font-size: 0.9rem;
+      white-space: nowrap;
     }
+    .pts-pos { background: var(--green); color: #000; }
+    .pts-neg { background: var(--red); color: #fff; }
 
-    .underdog { background: #16a34a; color: #fff; }
-    .capitano { background: var(--gd-gold); color: #fff; }
-
-    .rank-tags {
-      font-size: 0.82rem;
-      color: #93c5fd;
-      margin-top: 5px;
+    .league-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #001538;
+      border: 2px solid #000;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-
-    .price-tag {
-      font-size: 1.1rem;
-      color: var(--gd-cyan);
-      text-shadow: 1.5px 1.5px 0 #000;
-      margin-right: 8px;
+    .code-box {
+      background: #000;
+      color: var(--green);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      user-select: all;
+      margin-top: 8px;
+      border: 2px solid #334155;
     }
-
-    .status-banner {
-      background: var(--panel-dark);
-      border: 3px solid #000;
-      border-left: 8px solid var(--gd-gold);
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      font-size: 0.92rem;
-      line-height: 1.4;
-      box-shadow: 0 4px 0 #000;
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-
-    .rules-box {
-      background: var(--panel-bg);
-      border: 4px solid #000;
-      border-radius: 16px;
-      padding: 20px;
-      line-height: 1.7;
-      box-shadow: inset 0 4px 0 rgba(255,255,255,0.2), 0 6px 0 #000;
+    .auth-box {
+      max-width: 440px;
+      margin: 40px auto;
     }
-
-    .section-title {
-      font-family: 'Luckiest Guy', cursive, sans-serif;
-      font-size: 1.4rem;
-      letter-spacing: 1px;
-      color: var(--gd-green);
-      text-shadow: 2px 2px 0 #000;
-      margin: 18px 0 12px 0;
+    .captcha-box {
+      background: #001538;
+      border: 2px solid var(--orb);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
     }
-
-    .hidden { display: none; }
-
     footer {
       text-align: center;
+      font-size: 0.8rem;
       color: #93c5fd;
-      font-size: 0.85rem;
-      margin-top: 36px;
-      text-shadow: 1px 1px 0 #000;
+      margin-top: 24px;
+      padding-bottom: 12px;
     }
   </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <div>
-      <h1 class="gd-title">
-        <span class="cube-icon">
-          <span class="cube-eyes"><span class="cube-eye"></span><span class="cube-eye"></span></span>
-          <span class="cube-mouth"></span>
-        </span>
-        FANTAGD
-      </h1>
-      <small id="last-update" style="color:#93c5fd; text-shadow:1px 1px 0 #000;">Loading roster...</small>
-    </div>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <div class="budget-box">
-        <span><span class="orb-icon"></span> <span id="budget" style="color:var(--gd-cyan);">150</span> Orbs</span>
-        <span>|</span>
-        <span>👥 <span id="count-p" style="color:var(--gd-green);">0</span>/6</span>
-        <span>|</span>
-        <span>🛠️ <span id="count-c" style="color:var(--gd-gold);">0</span>/1</span>
+
+  <div id="auth-screen" class="auth-box">
+    <div class="panel-box">
+      <div class="brand" style="justify-content:center; margin-bottom:14px;">
+        <div class="gd-cube"><div class="gd-mouth"></div></div>
+        <h1>FANTAGD</h1>
       </div>
-      <button class="btn-reset" onclick="resetSquad()">🔄 Reset</button>
-    </div>
-  </header>
 
-  <div id="api-status" class="status-banner hidden"></div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="gd-btn active" id="btn-mode-login" style="flex:1;" onclick="setAuthMode('login')">Login</button>
+        <button class="gd-btn" id="btn-mode-signup" style="flex:1;" onclick="setAuthMode('signup')">Create Account</button>
+      </div>
 
-  <div class="tabs">
-    <button class="active" onclick="showTab('market', this)">🛒 Players (<span id="tot-market-p">0</span>)</button>
-    <button onclick="showTab('creators', this)">🛠️ Creators (<span id="tot-market-c">0</span>)</button>
-    <button onclick="showTab('squad', this)">🏆 My Squad</button>
-    <button onclick="showTab('rules', this)">📜 Rules</button>
-  </div>
+      <label style="font-size:0.9rem; font-weight:700;">Public Username (Visible to everyone):</label>
+      <input type="text" id="auth-username" class="search-input" placeholder="e.g. DashMaster99" maxlength="20">
 
-  <div id="tab-market">
-    <input type="text" id="search" class="search" placeholder="🔍 Search player (e.g. Zoink, wPopoff, Laysah)..." oninput="renderMarket()">
-    <div id="player-list" class="grid"></div>
-  </div>
+      <label style="font-size:0.9rem; font-weight:700;">Password (Min 6 characters):</label>
+      <input type="password" id="auth-password" class="search-input" placeholder="Enter your password">
 
-  <div id="tab-creators" class="hidden">
-    <div id="creator-list" class="grid"></div>
-  </div>
+      <div id="signup-antispam" class="hidden">
+        <div class="captcha-box">
+          <div id="captcha-question" style="margin-bottom:6px; color:var(--gold);">Security Check: ...</div>
+          <input type="number" id="captcha-answer" class="search-input" style="margin-bottom:0;" placeholder="Type the answer">
+        </div>
+      </div>
 
-  <div id="tab-squad" class="hidden">
-    <div class="section-title">Your 6 Players (⭐ = 2x Captain)</div>
-    <div id="my-squad-players" class="grid"></div>
-    <div class="section-title">Your Creator (Max 1)</div>
-    <div id="my-squad-creator" class="grid"></div>
-  </div>
+      <div id="auth-error" style="color:#ff6666; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
 
-  <div id="tab-rules" class="hidden">
-    <div class="rules-box">
-      <div class="section-title" style="margin-top:0;">Official Scoring System</div>
-      <ul>
-        <li><b>Squad Rules:</b> 150 Mana Orbs budget, up to 6 Players and 1 Creator.</li>
-        <li><b>Pointercrate:</b> Top 3 (+75 pts) | Top 10 (+50 pts) | Main List 11-75 (+30 pts) | Extended 76-150 (+18 pts)</li>
-        <li><b>AREDL (outside Top 150):</b> +6 pts per Extreme Demon (max 5 per week)</li>
-        <li><b>Challenge / Pemonlist:</b> Top 25 (+20/25 pts) | Ranks 26-100 (+10/12 pts)</li>
-        <li><b>Extra Bonuses:</b> New Level Verification (+40 pts) | First Victor (+15 pts) | Captain (2x Points) | Underdog &lt;15 Orbs (+10%)</li>
-        <li><b>Creator Points:</b> Star Rate (+15) | Featured (+25) | Epic (+40) | Legendary (+65) | Mythic (+100)</li>
-      </ul>
+      <button class="gd-btn green" id="auth-submit-btn" style="width:100%; font-size:1.05rem;" onclick="handleAuthSubmit()">Login & Play</button>
     </div>
   </div>
 
-  <footer>Unofficial fan-made project, not affiliated with RobTop Games.</footer>
+  <div id="game-screen" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="gd-cube"><div class="gd-mouth"></div></div>
+        <div>
+          <h1>FANTAGD</h1>
+          <div class="active-league-pill" id="active-league-label">Global Public League</div>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <span style="color:var(--gold);">@<span id="display-username">User</span></span>
+        <span>|</span>
+        <span><span class="orb-icon"></span> <span id="budget">200</span></span>
+        <span>|</span>
+        <span>P: <span id="count-p">0</span>/6</span>
+        <span>|</span>
+        <span>C: <span id="count-c">0</span>/1</span>
+        <button class="gd-btn red" style="padding: 5px 10px; font-size: 0.8rem;" onclick="logoutUser()">Logout</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="gd-btn active" onclick="showTab('home', this)">Home</button>
+      <button class="gd-btn" onclick="showTab('players', this)">Players</button>
+      <button class="gd-btn" onclick="showTab('creators', this)">Creators</button>
+      <button class="gd-btn" onclick="showTab('squad', this)">My Squad</button>
+      <button class="gd-btn" onclick="showTab('leaderboard', this)">Leaderboard</button>
+      <button class="gd-btn" onclick="showTab('leagues', this)">Leagues</button>
+      <button class="gd-btn" onclick="showTab('rules', this)">Rules</button>
+    </div>
+
+    <div id="tab-home">
+      <div class="panel-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0;">Latest Demonlist & Creator Activity</h3>
+          <div class="subtext" id="status-banner">Loading latest events...</div>
+        </div>
+        <div style="font-weight:800; color:var(--gold);">
+          My Squad Points: <span id="my-live-points">0</span> pts
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="gd-btn active" style="padding:6px 12px; font-size:0.85rem;" onclick="setFeedFilter('ALL', this)">All Events</button>
+        <button class="gd-btn" style="padding:6px 12px; font-size:0.85rem;" onclick="setFeedFilter('VERIFICATION', this)">Verifications</button>
+        <button class="gd-btn" style="padding:6px 12px; font-size:0.85rem;" onclick="setFeedFilter('RECORD', this)">Completions</button>
+        <button class="gd-btn" style="padding:6px 12px; font-size:0.85rem;" onclick="setFeedFilter('FAIL', this)">95%+ Fails</button>
+        <button class="gd-btn" style="padding:6px 12px; font-size:0.85rem;" onclick="setFeedFilter('RATE', this)">Creator Rates</button>
+      </div>
+
+      <div id="news-feed-container"></div>
+    </div>
+
+    <div id="tab-players" class="hidden">
+      <input type="text" id="search" class="search-input" placeholder="Search player (e.g. Zoink, wPopoff, Laysah)..." oninput="renderPlayers()">
+      <div id="players-list" class="grid"></div>
+    </div>
+
+    <div id="tab-creators" class="hidden">
+      <div id="creators-list" class="grid"></div>
+    </div>
+
+    <div id="tab-squad" class="hidden">
+      <div class="panel-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong>Cloud Sync Active</strong>
+          <div class="subtext" id="sync-status">Your squad and points are saved automatically to your account.</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="gd-btn green" onclick="shareSquad()">Copy Squad</button>
+          <button class="gd-btn red" onclick="resetSquad()">Reset</button>
+        </div>
+      </div>
+      <div id="squad-share-output" class="code-box hidden"></div>
+
+      <h3>My 6 Players (Tap Star for 2x Captain)</h3>
+      <div id="my-players-grid" class="grid"></div>
+      <h3>My Creator</h3>
+      <div id="my-creator-grid" class="grid"></div>
+    </div>
+
+    <div id="tab-leaderboard" class="hidden">
+      <div class="panel-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">Global Player Standings</h3>
+          <button class="gd-btn active" style="padding:6px 12px; font-size:0.85rem;" onclick="loadLeaderboard()">Refresh</button>
+        </div>
+        <div id="leaderboard-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-leagues" class="hidden">
+      <div class="panel-box">
+        <h3 style="margin-top:0;">Switch Active League</h3>
+        <div id="saved-leagues-list"></div>
+      </div>
+
+      <div class="grid">
+        <div class="panel-box">
+          <h3 style="margin-top:0;">Create Private League</h3>
+          <input type="text" id="new-league-name" class="search-input" placeholder="League Name (e.g. Demon Slayers)">
+          <label style="font-size:0.9rem; font-weight:700;">Starting Mana Orbs:</label>
+          <input type="number" id="new-league-budget" class="search-input" value="200" min="50" max="1000" style="margin-top:4px;">
+          <button class="gd-btn green" style="width:100%;" onclick="createPrivateLeague()">Create & Get Invite Code</button>
+          <div id="created-code-box" class="code-box hidden"></div>
+        </div>
+
+        <div class="panel-box">
+          <h3 style="margin-top:0;">Join Private League</h3>
+          <p class="subtext" style="margin-bottom:10px;">Paste the invite code shared by your friend to join their private league with a dedicated squad.</p>
+          <input type="text" id="join-league-code" class="search-input" placeholder="Paste code (FGD-...)">
+          <button class="gd-btn active" style="width:100%;" onclick="joinPrivateLeague()">Join League</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-rules" class="hidden">
+      <div class="panel-box" style="line-height: 1.6;">
+        <h3 style="margin-top:0;">Official Scoring System</h3>
+        <ul>
+          <li><b>Pointercrate:</b> Top 3 (+75 pts) | Top 10 (+50 pts) | Main List 11-75 (+30 pts) | Extended 76-150 (+18 pts)</li>
+          <li><b>AREDL (Beyond Top 150):</b> +6 pts per Extreme Demon completed (max 5 per week)</li>
+          <li><b>Challenge / Pemonlist:</b> Top 25 (+20/25 pts) | Rank 26-100 (+10/12 pts)</li>
+          <li><b>Bonuses:</b> New Verification (+40 pts) | First Victor (+15 pts) | Captain (2x Points) | Underdog &lt;15 Orbs (+10%)</li>
+          <li><b>Penalties:</b> 95%+ Fail on Top 20 Demon (-5 pts) | Weekly Inactivity (-10 pts)</li>
+          <li><b>Creator Slot:</b> Star Rate (+15) | Featured (+25) | Epic (+40) | Legendary (+65) | Mythic (+100)</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>
+      FantaGD is an unofficial fan-made project and is not affiliated with RobTop Games.
+    </footer>
+  </div>
 </div>
 
 <script>
-  const MAX_BUDGET = 150;
-  const MAX_PLAYERS = 6;
-  const MAX_CREATORS = 1;
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-  let db = { players: [], creators: [] };
+  const GLOBAL_DEFAULT_BUDGET = 200;
+  const isCloudConfigured = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+  const supabaseClient = isCloudConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  function loadSafeState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem('fantagd_save_en'));
-      if (!raw || !Array.isArray(raw.players)) throw new Error();
-      const validPlayers = raw.players.slice(0, MAX_PLAYERS);
-      const validCreator = raw.creator && typeof raw.creator.price === 'number' ? raw.creator : null;
-      const spentPlayers = validPlayers.reduce((acc, p) => acc + (Number(p.price) || 0), 0);
-      const spentCreator = validCreator ? (Number(validCreator.price) || 0) : 0;
-      const recalculatedBudget = MAX_BUDGET - spentPlayers - spentCreator;
-      if (recalculatedBudget < 0) throw new Error();
-      return {
-        budget: recalculatedBudget,
-        players: validPlayers,
-        creator: validCreator,
-        captain: validPlayers.some(p => p.name === raw.captain) ? raw.captain : (validPlayers[0]?.name || null)
-      };
-    } catch {
-      return { budget: MAX_BUDGET, players: [], creator: null, captain: null };
+  let authMode = 'login';
+  let captchaExpected = 0;
+  let currentUser = null;
+
+  let db = { giocatori: [], creator: [], news: [] };
+  let currentFilter = 'ALL';
+
+  let appData = {
+    activeLeagueId: 'global',
+    leagues: {
+      global: { id: 'global', name: 'Global Public League', maxBudget: GLOBAL_DEFAULT_BUDGET, players: [], creator: null, captain: null }
     }
-  }
-
-  let state = loadSafeState();
-
-  const fallbackData = {
-    updated_at: "Starter Roster (Run GitHub Actions for live API data)",
-    players: [
-      { name: "Zoink", price: 45, pointercrate: 1, aredl: 4, underdog: false },
-      { name: "wPopoff", price: 42, pointercrate: 2, aredl: 12, underdog: false },
-      { name: "zLevii", price: 38, pointercrate: 3, aredl: 5, underdog: false },
-      { name: "Trick", price: 38, pointercrate: 4, aredl: 18, underdog: false },
-      { name: "Netermind", price: 34, pointercrate: 5, aredl: 25, underdog: false },
-      { name: "Laysah", price: 33, pointercrate: 22, aredl: 1, underdog: false },
-      { name: "Masked MSS", price: 30, pointercrate: "-", aredl: 40, underdog: false },
-      { name: "Sharkified", price: 29, pointercrate: 7, aredl: 33, underdog: false },
-      { name: "Zeronium", price: 28, pointercrate: 31, aredl: 2, underdog: false },
-      { name: "Doggie", price: 24, pointercrate: 16, aredl: 30, underdog: false },
-      { name: "pizi", price: 22, pointercrate: 9, aredl: 45, underdog: false },
-      { name: "plimbus", price: 19, pointercrate: "-", aredl: 8, underdog: false },
-      { name: "Taiago", price: 14, pointercrate: 35, aredl: 55, underdog: true },
-      { name: "Maple", price: 11, pointercrate: "-", aredl: 28, underdog: true },
-      { name: "VoPlat", price: 9, pointercrate: "-", aredl: 95, underdog: true }
-    ],
-    creators: [
-      { name: "Bli", price: 29 },
-      { name: "MindCap", price: 28 },
-      { name: "Kiba", price: 25 },
-      { name: "onilink", price: 24 },
-      { name: "Serponge", price: 22 },
-      { name: "JonathanGD", price: 21 },
-      { name: "FunnyGame", price: 20 },
-      { name: "Xender Game", price: 19 },
-      { name: "Spu7Nix", price: 18 },
-      { name: "Rising Creator", price: 12 }
-    ]
   };
 
+  const fallbackNews = [
+    { tipo: "VERIFICATION", player: "wPopoff", titolo: "Verified Top 1 Extreme Demon", dettaglio: "Official verification accepted on Pointercrate", punti: 90, data: "Today" },
+    { tipo: "RECORD", player: "Zoink", titolo: "Completed Tidal Wave (100%)", dettaglio: "Main List #1 completion approved", punti: 75, data: "Today" },
+    { tipo: "FAIL", player: "Doggie", titolo: "98% Fail on Grief", dettaglio: "Last jump crash on stream", punti: -5, data: "Yesterday" },
+    { tipo: "RATE", player: "Bli", titolo: "New Mythic Level Rated", dettaglio: "Featured on front page by RobTop", punti: 100, data: "Yesterday" },
+    { tipo: "RECORD", player: "Laysah", titolo: "5x AREDL Extreme Demons", dettaglio: "Weekly grinder cap reached", punti: 30, data: "2 days ago" },
+    { tipo: "FAIL", player: "Trick", titolo: "96% Fail on Amethyst", dettaglio: "Late wave fail", punti: -5, data: "2 days ago" }
+  ];
+
+  const fallbackData = {
+    aggiornato_al: "Today",
+    giocatori: [
+      { nome: "Zoink", prezzo: 45, pointercrate: 1, aredl: 4, underdog: false },
+      { nome: "wPopoff", prezzo: 42, pointercrate: 2, aredl: 12, underdog: false },
+      { nome: "zLevii", prezzo: 38, pointercrate: 3, aredl: 5, underdog: false },
+      { nome: "Trick", prezzo: 38, pointercrate: 4, aredl: 18, underdog: false },
+      { nome: "Netermind", prezzo: 34, pointercrate: 5, aredl: 25, underdog: false },
+      { nome: "Laysah", prezzo: 33, pointercrate: 22, aredl: 1, underdog: false },
+      { nome: "Masked MSS", prezzo: 30, pointercrate: "-", aredl: "-", underdog: false },
+      { nome: "Zeronium", prezzo: 28, pointercrate: 30, aredl: 2, underdog: false },
+      { nome: "Doggie", prezzo: 24, pointercrate: 16, aredl: 30, underdog: false },
+      { nome: "Taiago", prezzo: 14, pointercrate: 35, aredl: 55, underdog: true },
+      { nome: "Maple", prezzo: 11, pointercrate: "-", aredl: 28, underdog: true },
+      { nome: "VoPlat", prezzo: 9, pointercrate: "-", aredl: 95, underdog: true }
+    ],
+    creator: [
+      { nome: "Bli", prezzo: 29 },
+      { nome: "MindCap", prezzo: 28 },
+      { nome: "Kiba", prezzo: 25 },
+      { nome: "onilink", prezzo: 24 },
+      { nome: "Spu7Nix", prezzo: 23 },
+      { nome: "Xender Game", prezzo: 22 },
+      { nome: "Rising Creator", prezzo: 12 }
+    ],
+    news: fallbackNews
+  };
+
+  function generateCaptcha() {
+    const a = Math.floor(Math.random() * 12) + 3;
+    const b = Math.floor(Math.random() * 12) + 2;
+    captchaExpected = a + b;
+    document.getElementById('captcha-question').innerText = `Anti-Bot Check: What is ${a} + ${b}?`;
+    document.getElementById('captcha-answer').value = '';
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('auth-error').innerText = '';
+    if (mode === 'login') {
+      document.getElementById('btn-mode-login').classList.add('active');
+      document.getElementById('btn-mode-signup').classList.remove('active');
+      document.getElementById('signup-antispam').classList.add('hidden');
+      document.getElementById('auth-submit-btn').innerText = 'Login & Play';
+    } else {
+      document.getElementById('btn-mode-signup').classList.add('active');
+      document.getElementById('btn-mode-login').classList.remove('active');
+      document.getElementById('signup-antispam').classList.remove('hidden');
+      document.getElementById('auth-submit-btn').innerText = 'Create Account';
+      generateCaptcha();
+    }
+  }
+
+  async function hashPassword(password, salt) {
+    const enc = new TextEncoder();
+    const data = enc.encode(password + ":" + salt.toLowerCase());
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function canCreateAccountAntiSpam() {
+    const log = JSON.parse(localStorage.getItem('fgd_reg_timestamps') || '[]');
+    const now = Date.now();
+    const last24h = log.filter(ts => now - ts < 24 * 60 * 60 * 1000);
+    return last24h.length < 2;
+  }
+
+  function recordAccountCreation() {
+    const log = JSON.parse(localStorage.getItem('fgd_reg_timestamps') || '[]');
+    const now = Date.now();
+    const updated = log.filter(ts => now - ts < 24 * 60 * 60 * 1000);
+    updated.push(now);
+    localStorage.setItem('fgd_reg_timestamps', JSON.stringify(updated));
+  }
+
+  async function handleAuthSubmit() {
+    const rawUser = document.getElementById('auth-username').value.trim();
+    const pass = document.getElementById('auth-password').value;
+    const errBox = document.getElementById('auth-error');
+    errBox.innerText = '';
+
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(rawUser)) {
+      errBox.innerText = "Username must be 3-20 characters (letters, numbers, underscore only).";
+      return;
+    }
+    if (pass.length < 6) {
+      errBox.innerText = "Password must be at least 6 characters long.";
+      return;
+    }
+
+    const passHash = await hashPassword(pass, rawUser);
+
+    if (authMode === 'signup') {
+      const ans = parseInt(document.getElementById('captcha-answer').value);
+      if (ans !== captchaExpected) {
+        errBox.innerText = "Incorrect security check answer.";
+        generateCaptcha();
+        return;
+      }
+      if (!canCreateAccountAntiSpam()) {
+        errBox.innerText = "Anti-spam limit reached: maximum 2 accounts per device every 24 hours.";
+        return;
+      }
+
+      if (supabaseClient) {
+        const { data: existing } = await supabaseClient
+          .from('fantagd_users')
+          .select('username')
+          .ilike('username', rawUser)
+          .maybeSingle();
+
+        if (existing) {
+          errBox.innerText = "This username is already taken! Choose another one.";
+          return;
+        }
+
+        const initialSave = {
+          activeLeagueId: 'global',
+          leagues: {
+            global: { id: 'global', name: 'Global Public League', maxBudget: GLOBAL_DEFAULT_BUDGET, players: [], creator: null, captain: null }
+          }
+        };
+
+        const { data: inserted, error } = await supabaseClient
+          .from('fantagd_users')
+          .insert([{ username: rawUser, password_hash: passHash, points: 0, save_data: initialSave }])
+          .select()
+          .single();
+
+        if (error) {
+          errBox.innerText = "Registration error: " + error.message;
+          return;
+        }
+
+        recordAccountCreation();
+        completeLogin(inserted);
+      } else {
+        const localUsers = JSON.parse(localStorage.getItem('fgd_local_accounts') || '{}');
+        if (localUsers[rawUser.toLowerCase()]) {
+          errBox.innerText = "This username already exists on this device.";
+          return;
+        }
+        const initialSave = {
+          activeLeagueId: 'global',
+          leagues: {
+            global: { id: 'global', name: 'Global Public League', maxBudget: GLOBAL_DEFAULT_BUDGET, players: [], creator: null, captain: null }
+          }
+        };
+        localUsers[rawUser.toLowerCase()] = { username: rawUser, password_hash: passHash, points: 0, save_data: initialSave };
+        localStorage.setItem('fgd_local_accounts', JSON.stringify(localUsers));
+        recordAccountCreation();
+        completeLogin(localUsers[rawUser.toLowerCase()]);
+      }
+    } else {
+      if (supabaseClient) {
+        const { data: userRow, error } = await supabaseClient
+          .from('fantagd_users')
+          .select('*')
+          .ilike('username', rawUser)
+          .maybeSingle();
+
+        if (error || !userRow || userRow.password_hash !== passHash) {
+          errBox.innerText = "Invalid username or password.";
+          return;
+        }
+        completeLogin(userRow);
+      } else {
+        const localUsers = JSON.parse(localStorage.getItem('fgd_local_accounts') || '{}');
+        const userRow = localUsers[rawUser.toLowerCase()];
+        if (!userRow || userRow.password_hash !== passHash) {
+          errBox.innerText = "Invalid username or password.";
+          return;
+        }
+        completeLogin(userRow);
+      }
+    }
+  }
+
+  function completeLogin(userRecord) {
+    currentUser = { username: userRecord.username, password_hash: userRecord.password_hash };
+    if (userRecord.save_data && userRecord.save_data.leagues) {
+      appData = userRecord.save_data;
+    }
+    appData.leagues.global.maxBudget = GLOBAL_DEFAULT_BUDGET;
+
+    localStorage.setItem('fgd_session', JSON.stringify({ username: currentUser.username, password_hash: currentUser.password_hash }));
+
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    document.getElementById('display-username').innerText = currentUser.username;
+    renderAll();
+    loadLeaderboard();
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('fgd_session');
+    currentUser = null;
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+    document.getElementById('auth-password').value = '';
+  }
+
+  async function tryAutoLogin() {
+    const saved = JSON.parse(localStorage.getItem('fgd_session') || 'null');
+    if (!saved) return;
+
+    if (supabaseClient) {
+      const { data: userRow } = await supabaseClient
+        .from('fantagd_users')
+        .select('*')
+        .eq('username', saved.username)
+        .maybeSingle();
+      if (userRow && userRow.password_hash === saved.password_hash) {
+        completeLogin(userRow);
+      }
+    } else {
+      const localUsers = JSON.parse(localStorage.getItem('fgd_local_accounts') || '{}');
+      const userRow = localUsers[saved.username.toLowerCase()];
+      if (userRow && userRow.password_hash === saved.password_hash) {
+        completeLogin(userRow);
+      }
+    }
+  }
+
+  function calculateGlobalPoints() {
+    const globalLeague = appData.leagues.global;
+    let total = 0;
+    db.news.forEach(item => {
+      const pMatch = globalLeague.players.find(p => p.nome.toLowerCase() === item.player.toLowerCase());
+      const cMatch = globalLeague.creator && globalLeague.creator.nome.toLowerCase() === item.player.toLowerCase();
+      if (pMatch) {
+        let pts = item.punti;
+        if (pMatch.underdog && pts > 0) pts = Math.round(pts * 1.1);
+        if (globalLeague.captain && globalLeague.captain.toLowerCase() === pMatch.nome.toLowerCase()) pts *= 2;
+        total += pts;
+      } else if (cMatch) {
+        total += item.punti;
+      }
+    });
+    return total;
+  }
+
+  async function saveApp() {
+    renderAll();
+    if (!currentUser) return;
+
+    const totalPts = calculateGlobalPoints();
+
+    if (supabaseClient) {
+      document.getElementById('sync-status').innerText = "Saving to server...";
+      await supabaseClient
+        .from('fantagd_users')
+        .update({ save_data: appData, points: totalPts })
+        .eq('username', currentUser.username)
+        .eq('password_hash', currentUser.password_hash);
+      document.getElementById('sync-status').innerText = "Saved to cloud (" + totalPts + " pts)";
+    } else {
+      const localUsers = JSON.parse(localStorage.getItem('fgd_local_accounts') || '{}');
+      if (localUsers[currentUser.username.toLowerCase()]) {
+        localUsers[currentUser.username.toLowerCase()].save_data = appData;
+        localUsers[currentUser.username.toLowerCase()].points = totalPts;
+        localStorage.setItem('fgd_local_accounts', JSON.stringify(localUsers));
+      }
+    }
+  }
+
+  async function loadLeaderboard() {
+    const listBox = document.getElementById('leaderboard-list');
+    if (!supabaseClient) {
+      const pts = calculateGlobalPoints();
+      listBox.innerHTML = `<div class="league-row">
+        <div><strong>#1 ${currentUser ? currentUser.username : 'You'}</strong> <span class="badge cap">YOU</span></div>
+        <div class="pts-pill pts-pos">${pts} pts</div>
+      </div>`;
+      return;
+    }
+
+    listBox.innerHTML = '<div class="subtext">Loading standings...</div>';
+    const { data, error } = await supabaseClient
+      .from('fantagd_users')
+      .select('username, points, save_data')
+      .order('points', { ascending: false })
+      .limit(50);
+
+    if (error || !data) {
+      listBox.innerHTML = '<div class="subtext">Could not load standings.</div>';
+      return;
+    }
+
+    listBox.innerHTML = data.map((row, idx) => {
+      const isMe = currentUser && row.username === currentUser.username;
+      const gSquad = row.save_data && row.save_data.leagues ? row.save_data.leagues.global : null;
+      const rosterText = gSquad && gSquad.players.length
+        ? gSquad.players.map(p => p.nome).join(", ")
+        : "No players selected yet";
+
+      return `<div class="league-row" style="${isMe ? 'border-color: var(--gold);' : ''}">
+        <div>
+          <strong>#${idx + 1} ${row.username}</strong> ${isMe ? '<span class="badge cap">YOU</span>' : ''}
+          <div class="subtext">${rosterText}</div>
+        </div>
+        <div class="pts-pill pts-pos">${row.points || 0} pts</div>
+      </div>`;
+    }).join('');
+  }
+
+  function getActiveLeague() {
+    return appData.leagues[appData.activeLeagueId] || appData.leagues.global;
+  }
+
+  function getRemainingBudget(league) {
+    const spentP = league.players.reduce((sum, p) => sum + p.prezzo, 0);
+    const spentC = league.creator ? league.creator.prezzo : 0;
+    return league.maxBudget - spentP - spentC;
+  }
+
   async function init() {
-    const banner = document.getElementById('api-status');
     try {
       const res = await fetch('listino.json?t=' + Date.now());
-      if (!res.ok) throw new Error("listino.json not found");
-      const json = await res.json();
-      const rawPlayers = json.players || json.giocatori || [];
-      const rawCreators = json.creators || json.creator || [];
-      if (rawPlayers.length === 0) throw new Error("Empty roster");
-      db = {
-        updated_at: json.updated_at || json.aggiornato_al || "Live",
-        players: rawPlayers.map(p => ({
-          name: p.name || p.nome,
-          price: Number(p.price ?? p.prezzo),
-          pointercrate: p.pointercrate ?? "-",
-          aredl: p.aredl ?? "-",
-          underdog: Boolean(p.underdog)
-        })),
-        creators: rawCreators.map(c => ({
-          name: c.name || c.nome,
-          price: Number(c.price ?? c.prezzo)
-        }))
-      };
-      banner.classList.add('hidden');
-    } catch (e) {
+      if (!res.ok) throw new Error();
+      const raw = await res.json();
+      db.giocatori = raw.giocatori || raw.players || fallbackData.giocatori;
+      db.creator = raw.creator || raw.creators || fallbackData.creator;
+      db.news = (raw.news && raw.news.length) ? raw.news : fallbackNews;
+      document.getElementById('status-banner').innerText = "Rankings (" + db.giocatori.length + " players) - Updated: " + (raw.aggiornato_al || raw.updated_at || "Today");
+    } catch {
       db = fallbackData;
-      banner.classList.remove('hidden');
-      banner.innerHTML = "ℹ️ Showing starter roster. To unlock 150+ live API players, go to GitHub → <b>Actions</b> → <b>Aggiornamento Giornaliero FantaGD</b> → click <b>Run workflow</b>.";
+      document.getElementById('status-banner').innerText = "Rankings (" + db.giocatori.length + " players)";
     }
-    document.getElementById('last-update').innerText = "Updated: " + db.updated_at;
-    save();
+    await tryAutoLogin();
   }
 
-  function save() {
-    const spentPlayers = state.players.reduce((acc, p) => acc + Number(p.price), 0);
-    const spentCreator = state.creator ? Number(state.creator.price) : 0;
-    state.budget = MAX_BUDGET - spentPlayers - spentCreator;
-    localStorage.setItem('fantagd_save_en', JSON.stringify(state));
-    updateUI();
+  function setFeedFilter(type, btn) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-bar .gd-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFeed();
   }
 
-  function resetSquad() {
-    if (!confirm("Reset your squad and restore 150 Mana Orbs?")) return;
-    state = { budget: MAX_BUDGET, players: [], creator: null, captain: null };
-    save();
+  function renderFeed() {
+    const league = getActiveLeague();
+    const container = document.getElementById('news-feed-container');
+
+    let totalMyPts = 0;
+    db.news.forEach(item => {
+      const pMatch = league.players.find(p => p.nome.toLowerCase() === item.player.toLowerCase());
+      const cMatch = league.creator && league.creator.nome.toLowerCase() === item.player.toLowerCase();
+      if (pMatch) {
+        let pts = item.punti;
+        if (pMatch.underdog && pts > 0) pts = Math.round(pts * 1.1);
+        if (league.captain && league.captain.toLowerCase() === pMatch.nome.toLowerCase()) pts *= 2;
+        totalMyPts += pts;
+      } else if (cMatch) {
+        totalMyPts += item.punti;
+      }
+    });
+    document.getElementById('my-live-points').innerText = totalMyPts;
+
+    const filtered = currentFilter === 'ALL' ? db.news : db.news.filter(n => n.tipo === currentFilter);
+
+    container.innerHTML = filtered.length ? filtered.map(n => {
+      let badgeClass = 'record';
+      let badgeLabel = 'COMPLETION';
+      if (n.tipo === 'VERIFICATION') { badgeClass = 'verif'; badgeLabel = 'VERIFICATION'; }
+      else if (n.tipo === 'FAIL') { badgeClass = 'fail'; badgeLabel = 'FAIL'; }
+      else if (n.tipo === 'RATE') { badgeClass = 'rate'; badgeLabel = 'CREATOR RATE'; }
+
+      const isMine = league.players.some(p => p.nome.toLowerCase() === n.player.toLowerCase()) ||
+                     (league.creator && league.creator.nome.toLowerCase() === n.player.toLowerCase());
+
+      const ptsSign = n.punti >= 0 ? '+' : '';
+      const ptsClass = n.punti >= 0 ? 'pts-pos' : 'pts-neg';
+
+      return `<div class="feed-item" style="${isMine ? 'border-color: var(--gold);' : ''}">
+        <div>
+          <div>
+            <strong style="font-size:1.05rem;">${n.player}</strong>
+            <span class="badge ${badgeClass}">${badgeLabel}</span>
+            ${isMine ? '<span class="badge cap">IN YOUR SQUAD</span>' : ''}
+          </div>
+          <div style="margin-top:4px; font-weight:700;">${n.titolo}</div>
+          <div class="subtext">${n.dettaglio} - ${n.data}</div>
+        </div>
+        <div class="pts-pill ${ptsClass}">${ptsSign}${n.punti} pts</div>
+      </div>`;
+    }).join('') : '<div class="panel-box"><div class="subtext">No events found for this category.</div></div>';
   }
 
-  function buyPlayer(name) {
-    if (state.players.length >= MAX_PLAYERS) return alert("Limit reached: maximum 6 players!");
-    const p = db.players.find(x => x.name === name);
+  function buyPlayer(idx) {
+    const league = getActiveLeague();
+    const p = db.giocatori[idx];
     if (!p) return;
-    if (state.players.some(x => x.name === name)) return alert("Player already in your squad!");
-    if (state.budget < Number(p.price)) return alert("Not enough Mana Orbs!");
-    state.players.push(p);
-    if (!state.captain) state.captain = p.name;
-    save();
+    if (league.players.length >= 6) return alert("Squad full! Maximum 6 players allowed.");
+    if (getRemainingBudget(league) < p.prezzo) return alert("Not enough Mana Orbs!");
+    if (league.players.some(x => x.nome === p.nome)) return;
+    league.players.push(p);
+    if (!league.captain) league.captain = p.nome;
+    saveApp();
   }
 
-  function sellPlayer(name) {
-    const idx = state.players.findIndex(x => x.name === name);
-    if (idx === -1) return;
-    state.players.splice(idx, 1);
-    if (state.captain === name) state.captain = state.players[0]?.name || null;
-    save();
+  function sellPlayer(nome) {
+    const league = getActiveLeague();
+    league.players = league.players.filter(x => x.nome !== nome);
+    if (league.captain === nome) league.captain = league.players[0] ? league.players[0].nome : null;
+    saveApp();
   }
 
-  function buyCreator(name) {
-    if (state.creator !== null) return alert("Maximum 1 Creator allowed! Sell your current Creator first.");
-    const c = db.creators.find(x => x.name === name);
+  function buyCreator(idx) {
+    const league = getActiveLeague();
+    const c = db.creator[idx];
     if (!c) return;
-    if (state.budget < Number(c.price)) return alert("Not enough Mana Orbs!");
-    state.creator = c;
-    save();
+    if (league.creator) return alert("Sell your current Creator first!");
+    if (getRemainingBudget(league) < c.prezzo) return alert("Not enough Mana Orbs!");
+    league.creator = c;
+    saveApp();
   }
 
   function sellCreator() {
-    if (!state.creator) return;
-    state.creator = null;
-    save();
+    const league = getActiveLeague();
+    league.creator = null;
+    saveApp();
   }
 
-  function setCaptain(name) {
-    state.captain = name;
-    save();
+  function setCaptain(nome) {
+    const league = getActiveLeague();
+    league.captain = nome;
+    saveApp();
   }
 
-  function renderMarket() {
+  function resetSquad() {
+    if (!confirm("Reset current league squad?")) return;
+    const league = getActiveLeague();
+    league.players = [];
+    league.creator = null;
+    league.captain = null;
+    saveApp();
+  }
+
+  function createPrivateLeague() {
+    const name = document.getElementById('new-league-name').value.trim();
+    const budget = parseInt(document.getElementById('new-league-budget').value) || 200;
+    if (!name) return alert("Enter a league name!");
+    const payload = btoa(JSON.stringify({ n: name, b: budget }));
+    const code = "FGD-" + payload;
+    const id = "priv_" + Date.now();
+    appData.leagues[id] = { id, name: "[Private] " + name, maxBudget: budget, players: [], creator: null, captain: null, code };
+    appData.activeLeagueId = id;
+    const box = document.getElementById('created-code-box');
+    box.innerText = code;
+    box.classList.remove('hidden');
+    saveApp();
+  }
+
+  function joinPrivateLeague() {
+    const raw = document.getElementById('join-league-code').value.trim();
+    if (!raw.startsWith("FGD-")) return alert("Invalid invite code! Must start with FGD-");
+    try {
+      const decoded = JSON.parse(atob(raw.replace("FGD-", "")));
+      const id = "priv_" + btoa(decoded.n).slice(0, 10);
+      if (!appData.leagues[id]) {
+        appData.leagues[id] = { id, name: "[Private] " + decoded.n, maxBudget: decoded.b, players: [], creator: null, captain: null, code: raw };
+      }
+      appData.activeLeagueId = id;
+      document.getElementById('join-league-code').value = "";
+      alert("Joined league: " + decoded.n + " (" + decoded.b + " Orbs)!");
+      saveApp();
+    } catch {
+      alert("Corrupted invite code.");
+    }
+  }
+
+  function switchLeague(id) {
+    if (appData.leagues[id]) {
+      appData.activeLeagueId = id;
+      saveApp();
+    }
+  }
+
+  function shareSquad() {
+    const league = getActiveLeague();
+    const pNames = league.players.map(p => p.nome + (league.captain === p.nome ? " (C)" : "")).join(", ") || "None";
+    const cName = league.creator ? league.creator.nome : "None";
+    const text = `FantaGD (@${currentUser.username}) [${league.name}] | Players: ${pNames} | Creator: ${cName}`;
+    const box = document.getElementById('squad-share-output');
+    box.innerText = text;
+    box.classList.remove('hidden');
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  }
+
+  function renderPlayers() {
+    const league = getActiveLeague();
+    const rem = getRemainingBudget(league);
     const q = document.getElementById('search').value.toLowerCase();
-    const box = document.getElementById('player-list');
-    const fullSquad = state.players.length >= MAX_PLAYERS;
-    const filtered = db.players.filter(p => p.name.toLowerCase().includes(q));
-    document.getElementById('tot-market-p').innerText = db.players.length;
+    const container = document.getElementById('players-list');
 
-    box.innerHTML = filtered.map(p => {
-      const owned = state.players.some(x => x.name === p.name);
-      const disabled = fullSquad || state.budget < Number(p.price);
-      const safeName = p.name.replace(/'/g, "\'");
-      return `<div class="card">
-        <div>
-          <strong class="player-name">${p.name}</strong> ${p.underdog ? '<span class="badge underdog">+10%</span>' : ''}
-          <div class="rank-tags">PC: #${p.pointercrate} | AREDL: #${p.aredl}</div>
-        </div>
-        <div style="white-space:nowrap; display:flex; align-items:center;">
-          <span class="price-tag"><span class="orb-icon"></span> ${p.price}</span>
-          ${owned ? `<button class="btn-sell" onclick="sellPlayer('${safeName}')">Sell</button>`
-                  : `<button class="btn-buy" onclick="buyPlayer('${safeName}')" ${disabled ? 'disabled' : ''}>Buy</button>`}
-        </div>
-      </div>`;
-    }).join('');
+    container.innerHTML = db.giocatori.map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => p.nome.toLowerCase().includes(q))
+      .map(({ p, idx }) => {
+        const owned = league.players.some(x => x.nome === p.nome);
+        const disabled = rem < p.prezzo || league.players.length >= 6;
+        const safeName = p.nome.replace(/'/g, "\\'");
+        return `<div class="card">
+          <div>
+            <strong>${p.nome}</strong> ${p.underdog ? '<span class="badge underdog">+10%</span>' : ''}
+            <div class="subtext">PC: #${p.pointercrate} | AREDL: #${p.aredl}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800;"><span class="orb-icon"></span> ${p.prezzo}</span>
+            ${owned
+              ? `<button class="gd-btn red" style="padding:6px 10px;" onclick="sellPlayer('${safeName}')">Sell</button>`
+              : `<button class="gd-btn green" style="padding:6px 10px;" onclick="buyPlayer(${idx})" ${disabled ? 'disabled' : ''}>Buy</button>`
+            }
+          </div>
+        </div>`;
+      }).join('');
   }
 
-  function updateUI() {
-    document.getElementById('budget').innerText = state.budget;
-    document.getElementById('count-p').innerText = state.players.length;
-    document.getElementById('count-c').innerText = state.creator ? 1 : 0;
-    document.getElementById('tot-market-c').innerText = db.creators.length;
-    renderMarket();
+  function renderAll() {
+    const league = getActiveLeague();
+    const rem = getRemainingBudget(league);
 
-    const fullCreator = state.creator !== null;
-    document.getElementById('creator-list').innerHTML = db.creators.map(c => {
-      const owned = state.creator?.name === c.name;
-      const disabled = fullCreator || state.budget < Number(c.price);
-      const safeName = c.name.replace(/'/g, "\'");
+    document.getElementById('active-league-label').innerText = league.name;
+    document.getElementById('budget').innerText = rem;
+    document.getElementById('count-p').innerText = league.players.length;
+    document.getElementById('count-c').innerText = league.creator ? 1 : 0;
+
+    renderFeed();
+    renderPlayers();
+
+    document.getElementById('creators-list').innerHTML = db.creator.map((c, idx) => {
+      const owned = league.creator && league.creator.nome === c.nome;
+      const disabled = rem < c.prezzo || league.creator !== null;
       return `<div class="card">
-        <strong class="player-name">${c.name}</strong>
-        <div style="white-space:nowrap; display:flex; align-items:center;">
-          <span class="price-tag"><span class="orb-icon"></span> ${c.price}</span>
-          ${owned ? `<button class="btn-sell" onclick="sellCreator()">Sell</button>`
-                  : `<button class="btn-buy" onclick="buyCreator('${safeName}')" ${disabled ? 'disabled' : ''}>Buy</button>`}
+        <strong>${c.nome}</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:800;"><span class="orb-icon"></span> ${c.prezzo}</span>
+          ${owned
+            ? `<button class="gd-btn red" style="padding:6px 10px;" onclick="sellCreator()">Sell</button>`
+            : `<button class="gd-btn green" style="padding:6px 10px;" onclick="buyCreator(${idx})" ${disabled ? 'disabled' : ''}>Buy</button>`
+          }
         </div>
       </div>`;
     }).join('');
 
-    document.getElementById('my-squad-players').innerHTML = state.players.length ? state.players.map(p => {
-      const safeName = p.name.replace(/'/g, "\'");
-      return `<div class="card">
-        <div>
-          <strong class="player-name">${p.name}</strong> ${state.captain === p.name ? '<span class="badge capitano">⭐ 2X</span>' : ''}
-        </div>
-        <div style="white-space:nowrap; display:flex; gap:6px;">
-          ${state.captain !== p.name ? `<button class="btn-star" onclick="setCaptain('${safeName}')">⭐</button>` : ''}
-          <button class="btn-sell" onclick="sellPlayer('${safeName}')">Sell</button>
-        </div>
-      </div>`;
-    }).join('') : '<p style="color:#93c5fd">No players signed yet (0/6).</p>';
+    document.getElementById('my-players-grid').innerHTML = league.players.length
+      ? league.players.map(p => {
+          const safeName = p.nome.replace(/'/g, "\\'");
+          return `<div class="card">
+            <div>
+              <strong>${p.nome}</strong> ${league.captain === p.nome ? '<span class="badge cap">CAPTAIN 2x</span>' : ''}
+              <div class="subtext"><span class="orb-icon"></span> ${p.prezzo} Orbs</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${league.captain !== p.nome ? `<button class="gd-btn active" style="padding:6px 10px;" onclick="setCaptain('${safeName}')">Star</button>` : ''}
+              <button class="gd-btn red" style="padding:6px 10px;" onclick="sellPlayer('${safeName}')">Sell</button>
+            </div>
+          </div>`;
+        }).join('')
+      : '<p style="color:#93c5fd;">No players bought yet.</p>';
 
-    document.getElementById('my-squad-creator').innerHTML = state.creator ? `
-      <div class="card">
-        <strong class="player-name">${state.creator.name}</strong>
-        <button class="btn-sell" onclick="sellCreator()">Sell</button>
-      </div>` : '<p style="color:#93c5fd">No creator signed yet (0/1).</p>';
+    document.getElementById('my-creator-grid').innerHTML = league.creator
+      ? `<div class="card">
+          <div><strong>${league.creator.nome}</strong><div class="subtext"><span class="orb-icon"></span> ${league.creator.prezzo} Orbs</div></div>
+          <button class="gd-btn red" style="padding:6px 10px;" onclick="sellCreator()">Sell</button>
+        </div>`
+      : '<p style="color:#93c5fd;">No creator bought yet.</p>';
+
+    document.getElementById('saved-leagues-list').innerHTML = Object.values(appData.leagues).map(l => `
+      <div class="league-row">
+        <div>
+          <strong>${l.name}</strong>
+          <div class="subtext">Budget: ${l.maxBudget} Orbs | Squad: ${l.players.length}/6 P, ${l.creator ? 1 : 0}/1 C ${l.code ? '| Code: ' + l.code : ''}</div>
+        </div>
+        ${l.id === league.id
+          ? '<span class="badge cap">ACTIVE</span>'
+          : `<button class="gd-btn green" style="padding:6px 12px;" onclick="switchLeague('${l.id}')">Select</button>`
+        }
+      </div>`).join('');
   }
 
   function showTab(id, btn) {
-    ['market', 'creators', 'squad', 'rules'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    ['home', 'players', 'creators', 'squad', 'leaderboard', 'leagues', 'rules'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
     document.getElementById('tab-' + id).classList.remove('hidden');
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tabs .gd-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (id === 'leaderboard') loadLeaderboard();
   }
 
   init();
