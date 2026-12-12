@@ -1,5 +1,6 @@
 import requests
 import json
+import os
 import time
 from datetime import datetime
 
@@ -21,6 +22,44 @@ CREATORS_LIST = [
     {"nome": "Rising Creator", "prezzo": 12}
 ]
 
+STORICO_FILE = "storico_eventi.json"
+
+def carica_storico():
+    if os.path.exists(STORICO_FILE):
+        try:
+            with open(STORICO_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return set(data.get("eventi_processati", [])), data.get("storico_news", [])
+        except Exception:
+            pass
+    return set(), []
+
+def salva_storico(eventi_set, storico_news):
+    with open(STORICO_FILE, "w", encoding="utf-8") as f:
+        json.dump({
+            "eventi_processati": list(eventi_set)[-1500:],
+            "storico_news": storico_news[:80]
+        }, f, indent=2, ensure_ascii=False)
+
+def pulisci_testo(val, fallback="Unknown"):
+    """Evita 'None', 'null' o stringhe sporche nelle notizie."""
+    if val is None:
+        return fallback
+    s = str(val).strip()
+    if not s or s.lower() in ("none", "null", "undefined"):
+        return fallback
+    return s
+
+def registra_evento(eventi_set, nuove_news, event_id, evento_dict):
+    """Registra l'evento solo se valido, completo e mai processato prima."""
+    if not event_id or event_id in eventi_set:
+        return False
+    if evento_dict.get("player") in ("Unknown", "", None):
+        return False
+    eventi_set.add(event_id)
+    nuove_news.append(evento_dict)
+    return True
+
 def calcola_prezzo(ranks, totali):
     punti = []
     for lista, rank in ranks.items():
@@ -37,12 +76,20 @@ def calcola_prezzo(ranks, totali):
     return round(prezzo)
 
 def aggiorna_player(db, nome, lista, rank):
-    if not nome or not rank:
+    nome_pulito = pulisci_testo(nome, "")
+    if not nome_pulito or not rank:
         return
-    key = nome.lower().strip()
+    try:
+        rank_int = int(rank)
+        if rank_int <= 0:
+            return
+    except Exception:
+        return
+
+    key = nome_pulito.lower()
     if key not in db:
         db[key] = {
-            "nome": nome.strip(),
+            "nome": nome_pulito,
             "ranks": {
                 "pointercrate": None,
                 "aredl": None,
@@ -51,17 +98,16 @@ def aggiorna_player(db, nome, lista, rank):
                 "ill": None
             }
         }
-    db[key]["ranks"][lista] = rank
+    db[key]["ranks"][lista] = rank_int
 
 def parse_gd_kv(raw_str):
     parts = raw_str.split(":")
     return {parts[i]: parts[i+1] for i in range(0, len(parts) - 1, 2)}
 
-def check_creators_gd(creators, news_feed):
-    """Recupera i Creator Points totali e controlla gli ultimi livelli Awarded dai server GD."""
+def check_creators_gd(creators, eventi_set, nuove_news, oggi_str):
+    """Recupera Creator Points e ultimi livelli Awarded senza errori di parsing."""
     headers = {"User-Agent": ""}
-    
-    # 1. Aggiorna Creator Points (chiave 8 nella risposta di getGJUsers20)
+
     for c in creators:
         if c["nome"] == "Rising Creator":
             c["cp"] = 0
@@ -73,7 +119,7 @@ def check_creators_gd(creators, news_feed):
                 headers=headers,
                 timeout=8
             )
-            if r_user.status_code == 200 and r_user.text != "-1":
+            if r_user.status_code == 200 and r_user.text and r_user.text != "-1":
                 first_user = r_user.text.split("#")[0].split("|")[0]
                 u_data = parse_gd_kv(first_user)
                 c["cp"] = int(u_data.get("8", 0))
@@ -83,7 +129,6 @@ def check_creators_gd(creators, news_feed):
         except Exception:
             c["cp"] = 0
 
-    # 2. Controlla ultimi livelli Awarded (type=11)
     try:
         res = requests.post(
             "http://www.boomlings.com/database/getGJLevels21.php",
@@ -91,7 +136,7 @@ def check_creators_gd(creators, news_feed):
             headers=headers,
             timeout=10
         )
-        if res.status_code != 200 or res.text == "-1":
+        if res.status_code != 200 or not res.text or res.text == "-1":
             return
 
         raw_parts = res.text.split("#")
@@ -105,12 +150,13 @@ def check_creators_gd(creators, news_feed):
 
         nomi_creators = {c["nome"].lower(): c["nome"] for c in creators}
         for lvl in levels:
-            c_name = users_map.get(lvl.get("6", ""), "")
-            if c_name.lower() in nomi_creators:
+            lvl_id = pulisci_testo(lvl.get("1"), "")
+            c_name = pulisci_testo(users_map.get(lvl.get("6", "")), "")
+            if c_name.lower() in nomi_creators and lvl_id:
                 nome_uff = nomi_creators[c_name.lower()]
-                lvl_name = lvl.get("2", "Unknown Level")
-                featured = int(lvl.get("19", 0))
-                epic = int(lvl.get("42", 0))
+                lvl_name = pulisci_testo(lvl.get("2"), "Unknown Level")
+                featured = int(lvl.get("19", 0) or 0)
+                epic = int(lvl.get("42", 0) or 0)
 
                 if epic == 3:
                     rate_label, pts = "Mythic", 100
@@ -123,14 +169,17 @@ def check_creators_gd(creators, news_feed):
                 else:
                     rate_label, pts = "Star Rate", 15
 
-                news_feed.append({
+                ev_id = f"gd_rate_{lvl_id}_{rate_label}"
+                registra_evento(eventi_set, nuove_news, ev_id, {
+                    "id": ev_id,
                     "tipo": "CREATOR_RATE",
                     "lista": "GD Official",
                     "player": nome_uff,
                     "titolo": f"{lvl_name} got {rate_label}!",
-                    "dettaglio": f"New rated level by {nome_uff}",
+                    "dettaglio": f"New rated level by {nome_uff} (+{pts} pts)",
                     "punti": pts,
-                    "data": "Recent"
+                    "data": oggi_str,
+                    "timestamp": int(time.time())
                 })
     except Exception as e:
         print(f"Errore GD Creators: {e}")
@@ -138,96 +187,141 @@ def check_creators_gd(creators, news_feed):
 def genera_tutto():
     headers = {"User-Agent": "FantaGD-App/1.0"}
     giocatori_db = {}
-    news_feed = []
+    eventi_set, storico_news = carica_storico()
+    nuove_news = []
+    oggi_str = datetime.now().strftime("%Y-%m-%d")
 
-    # --- 1. POINTERCRATE (Ranking, Verifiche, Record & 95%+ Fails) ---
+    # --- 1. POINTERCRATE ---
     try:
         r_pc = requests.get("https://pointercrate.com/api/v1/players/ranking/?limit=100", headers=headers, timeout=10)
         if r_pc.status_code == 200:
             for p in r_pc.json():
                 aggiorna_player(giocatori_db, p.get("name"), "pointercrate", p.get("rank"))
 
-        r_dem = requests.get("https://pointercrate.com/api/v2/demons/listed/?limit=5", headers=headers, timeout=10)
+        r_dem = requests.get("https://pointercrate.com/api/v2/demons/listed/?limit=8", headers=headers, timeout=10)
         if r_dem.status_code == 200:
             for d in r_dem.json():
-                verifier = d.get("verifier", {}).get("name")
-                pos = d.get("position", 150)
-                if verifier and pos <= 150:
-                    news_feed.append({
+                d_id = d.get("id")
+                verifier_obj = d.get("verifier") or {}
+                verifier = pulisci_testo(verifier_obj.get("name"), "")
+                demon_name = pulisci_testo(d.get("name"), "Extreme Demon")
+                pos = int(d.get("position", 150) or 150)
+                if d_id and verifier and pos <= 150:
+                    ev_id = f"pc_ver_{d_id}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "VERIFICATION",
                         "lista": "Pointercrate",
                         "player": verifier,
-                        "titolo": f"Verified {d.get('name')} (#{pos})",
+                        "titolo": f"Verified {demon_name} (#{pos})",
                         "dettaglio": "New Pointercrate Verification (+40 pts)",
                         "punti": 40,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
 
         r_rec = requests.get("https://pointercrate.com/api/v1/records/?status=approved&limit=25", headers=headers, timeout=10)
         if r_rec.status_code == 200:
             for rec in r_rec.json():
-                player_name = rec.get("player", {}).get("name", "Unknown")
-                demon_info = rec.get("demon", {})
-                demon_name = demon_info.get("name", "Extreme Demon")
-                pos = demon_info.get("position", 150)
-                prog = rec.get("progress", 100)
+                rec_id = rec.get("id")
+                player_obj = rec.get("player") or {}
+                player_name = pulisci_testo(player_obj.get("name"), "")
+                demon_info = rec.get("demon") or {}
+                d_id = demon_info.get("id")
+                demon_name = pulisci_testo(demon_info.get("name"), "Extreme Demon")
+                pos = int(demon_info.get("position", 150) or 150)
+                prog = int(rec.get("progress", 0) or 0)
+
+                if not rec_id or not player_name:
+                    continue
 
                 if prog == 100:
-                    pts = 75 if pos <= 3 else (50 if pos <= 10 else (30 if pos <= 75 else 18))
-                    news_feed.append({
-                        "tipo": "RECORD",
-                        "lista": "Pointercrate",
-                        "player": player_name,
-                        "titolo": f"Completed {demon_name} (100%)",
-                        "dettaglio": f"Pointercrate #{pos} record approved",
-                        "punti": pts,
-                        "data": "Recent"
-                    })
+                    ev_id = f"pc_rec_{rec_id}"
+                    if ev_id not in eventi_set:
+                        pts = 75 if pos <= 3 else (50 if pos <= 10 else (30 if pos <= 75 else 18))
+                        is_first_victor = False
+
+                        if d_id:
+                            try:
+                                r_check = requests.get(f"https://pointercrate.com/api/v2/demons/{d_id}/", headers=headers, timeout=6)
+                                if r_check.status_code == 200:
+                                    all_recs = r_check.json().get("data", {}).get("records", [])
+                                    approved_100 = [r for r in all_recs if r.get("progress") == 100 and r.get("status") == "approved"]
+                                    if len(approved_100) == 1 and approved_100[0].get("id") == rec_id:
+                                        is_first_victor = True
+                                        pts += 15
+                                time.sleep(0.25)
+                            except Exception:
+                                pass
+
+                        titolo = f"First Victor: {demon_name} (100%)" if is_first_victor else f"Completed {demon_name} (100%)"
+                        dettaglio = f"Pointercrate #{pos} (+15 First Victor bonus, +{pts} pts)" if is_first_victor else f"Pointercrate #{pos} record approved (+{pts} pts)"
+
+                        registra_evento(eventi_set, nuove_news, ev_id, {
+                            "id": ev_id,
+                            "tipo": "RECORD",
+                            "lista": "Pointercrate",
+                            "player": player_name,
+                            "titolo": titolo,
+                            "dettaglio": dettaglio,
+                            "punti": pts,
+                            "data": oggi_str,
+                            "timestamp": int(time.time())
+                        })
                 elif 95 <= prog < 100 and pos <= 20:
-                    news_feed.append({
+                    ev_id = f"pc_fail_{rec_id}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "FAIL",
                         "lista": "Pointercrate",
                         "player": player_name,
                         "titolo": f"{prog}% Fail on {demon_name}",
-                        "dettaglio": f"Late fail on Pointercrate #{pos}",
+                        "dettaglio": f"Late fail on Pointercrate #{pos} (-5 pts)",
                         "punti": -5,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
     except Exception as e:
         print(f"Errore Pointercrate: {e}")
 
-    # --- 2. AREDL (Leaderboard & Ultime Submissions) ---
+    # --- 2. AREDL ---
     try:
         r_ar = requests.get("https://api.aredl.net/api/aredl/leaderboard", headers=headers, timeout=10)
         if r_ar.status_code == 200:
             dati_ar = r_ar.json()
             lista_ar = dati_ar.get("data", dati_ar) if isinstance(dati_ar, dict) else dati_ar
             for idx, p in enumerate(lista_ar[:100], start=1):
-                user = p.get("user", p)
+                user = p.get("user") or p
                 nome = user.get("global_name") or user.get("username")
                 aggiorna_player(giocatori_db, nome, "aredl", idx)
 
-        r_ar_sub = requests.get("https://api.aredl.net/api/aredl/submissions?status=Accepted&limit=10", headers=headers, timeout=10)
+        r_ar_sub = requests.get("https://api.aredl.net/api/aredl/submissions?status=Accepted&limit=15", headers=headers, timeout=10)
         if r_ar_sub.status_code == 200:
             subs = r_ar_sub.json()
             subs_list = subs.get("data", subs) if isinstance(subs, dict) else subs
-            for s in subs_list[:10]:
-                u_name = s.get("submitted_by", {}).get("global_name") or s.get("user", {}).get("username")
-                lvl_name = s.get("level", {}).get("name", "Extreme Demon")
+            for s in subs_list[:15]:
+                sub_id = s.get("id")
+                sub_by = s.get("submitted_by") or s.get("user") or {}
+                u_name = pulisci_testo(sub_by.get("global_name") or sub_by.get("username"), "")
+                lvl_obj = s.get("level") or {}
+                lvl_name = pulisci_testo(lvl_obj.get("name"), "Extreme Demon")
                 if u_name:
-                    news_feed.append({
+                    ev_id = f"aredl_{sub_id or f'{u_name}_{lvl_name}'}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "RECORD",
                         "lista": "AREDL",
                         "player": u_name,
                         "titolo": f"Beat {lvl_name} (AREDL)",
                         "dettaglio": "Extreme Demon completion (+6 pts)",
                         "punti": 6,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
     except Exception as e:
         print(f"Errore AREDL: {e}")
 
-    # --- 3. PEMONLIST (Platformer Demonlist) ---
+    # --- 3. PEMONLIST ---
     try:
         r_pem = requests.get("https://pemonlist.com/api/leaderboard", headers=headers, timeout=10)
         if r_pem.status_code == 200:
@@ -237,51 +331,63 @@ def genera_tutto():
                 nome = p.get("name") or p.get("username")
                 aggiorna_player(giocatori_db, nome, "pemonlist", idx)
 
-        r_pem_rec = requests.get("https://pemonlist.com/api/records?status=approved&limit=8", headers=headers, timeout=10)
+        r_pem_rec = requests.get("https://pemonlist.com/api/records?status=approved&limit=10", headers=headers, timeout=10)
         if r_pem_rec.status_code == 200:
             recs = r_pem_rec.json()
             rec_list = recs.get("data", recs) if isinstance(recs, dict) else recs
-            for r in rec_list[:8]:
-                p_name = r.get("player", {}).get("name")
-                d_name = r.get("demon", {}).get("name", "Platformer Demon")
-                pos = r.get("demon", {}).get("position", 50)
+            for r in rec_list[:10]:
+                r_id = r.get("id")
+                p_obj = r.get("player") or {}
+                p_name = pulisci_testo(p_obj.get("name"), "")
+                d_obj = r.get("demon") or {}
+                d_name = pulisci_testo(d_obj.get("name"), "Platformer Demon")
+                pos = int(d_obj.get("position", 50) or 50)
                 if p_name:
                     pts = 25 if pos <= 25 else 12
-                    news_feed.append({
+                    ev_id = f"pem_{r_id or f'{p_name}_{d_name}'}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "RECORD",
                         "lista": "Pemonlist",
                         "player": p_name,
                         "titolo": f"Cleared {d_name} (#{pos})",
                         "dettaglio": f"Pemonlist completion (+{pts} pts)",
                         "punti": pts,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
     except Exception as e:
         print(f"Errore Pemonlist: {e}")
 
-    # --- 4. CHALLENGE LIST (CL) ---
+    # --- 4. CHALLENGE LIST ---
     try:
         r_cl = requests.get("https://challengelist.gd/api/v1/players/ranking/?limit=100", headers=headers, timeout=10)
         if r_cl.status_code == 200:
             for p in r_cl.json():
                 aggiorna_player(giocatori_db, p.get("name"), "challengelist", p.get("rank"))
 
-        r_cl_rec = requests.get("https://challengelist.gd/api/v1/records/?status=approved&limit=8", headers=headers, timeout=10)
+        r_cl_rec = requests.get("https://challengelist.gd/api/v1/records/?status=approved&limit=10", headers=headers, timeout=10)
         if r_cl_rec.status_code == 200:
             for r in r_cl_rec.json():
-                p_name = r.get("player", {}).get("name")
-                c_name = r.get("challenge", {}).get("name", "Challenge")
-                pos = r.get("challenge", {}).get("position", 50)
+                r_id = r.get("id")
+                p_obj = r.get("player") or {}
+                p_name = pulisci_testo(p_obj.get("name"), "")
+                c_obj = r.get("challenge") or {}
+                c_name = pulisci_testo(c_obj.get("name"), "Challenge")
+                pos = int(c_obj.get("position", 50) or 50)
                 if p_name:
                     pts = 20 if pos <= 25 else 10
-                    news_feed.append({
+                    ev_id = f"cl_{r_id or f'{p_name}_{c_name}'}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "RECORD",
                         "lista": "Challenge List",
                         "player": p_name,
                         "titolo": f"Completed {c_name} (#{pos})",
                         "dettaglio": f"Challenge List record (+{pts} pts)",
                         "punti": pts,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
     except Exception as e:
         print(f"Errore Challenge List: {e}")
@@ -293,25 +399,47 @@ def genera_tutto():
             ill_data = r_ill.json()
             ill_list = ill_data.get("data", ill_data) if isinstance(ill_data, dict) else ill_data
             for idx, item in enumerate(ill_list[:50], start=1):
-                creators = item.get("creators", [])
+                creators = item.get("creators") or []
                 if creators:
                     aggiorna_player(giocatori_db, creators[0], "ill", idx)
-                wr_holder = item.get("wr", {}).get("player")
+                wr_obj = item.get("wr") or {}
+                wr_holder = pulisci_testo(wr_obj.get("player"), "")
+                lvl_name = pulisci_testo(item.get("name"), "Impossible Level")
                 if wr_holder:
-                    news_feed.append({
+                    ev_id = f"ill_wr_{lvl_name}_{wr_holder}"
+                    registra_evento(eventi_set, nuove_news, ev_id, {
+                        "id": ev_id,
                         "tipo": "RECORD",
                         "lista": "ILL",
                         "player": wr_holder,
-                        "titolo": f"ILL World Record on {item.get('name', 'Impossible Level')}",
-                        "dettaglio": f"ILL #{idx} World Record",
+                        "titolo": f"ILL World Record on {lvl_name}",
+                        "dettaglio": f"ILL #{idx} World Record (+15 pts)",
                         "punti": 15,
-                        "data": "Recent"
+                        "data": oggi_str,
+                        "timestamp": int(time.time())
                     })
     except Exception as e:
         print(f"Errore ILL: {e}")
 
     # --- 6. CREATOR POINTS & NUOVI RATE ---
-    check_creators_gd(CREATORS_LIST, news_feed)
+    check_creators_gd(CREATORS_LIST, eventi_set, nuove_news, oggi_str)
+
+    # Pulizia e deduplica finale delle news
+    seen_ids = set()
+    feed_pulito = []
+    for item in (nuove_news + storico_news):
+        ev_id = item.get("id") or f"{item.get('player')}_{item.get('titolo')}"
+        if ev_id not in seen_ids and item.get("player") not in (None, "", "Unknown"):
+            seen_ids.add(ev_id)
+            item["id"] = ev_id
+            item["tipo"] = item.get("tipo") or "RECORD"
+            item["lista"] = item.get("lista") or "Pointercrate"
+            item["punti"] = int(item.get("punti", 0) or 0)
+            item["data"] = item.get("data") or oggi_str
+            feed_pulito.append(item)
+
+    feed_completo = feed_pulito[:60]
+    salva_storico(eventi_set, feed_completo)
 
     # --- 7. CALCOLO PREZZI E SALVATAGGIO ---
     totali = {
@@ -342,7 +470,7 @@ def genera_tutto():
         "aggiornato_al": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "giocatori": lista_finale,
         "creator": CREATORS_LIST,
-        "news": news_feed
+        "news": feed_completo
     }
 
     with open("listino.json", "w", encoding="utf-8") as f:

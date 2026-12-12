@@ -1,0 +1,35 @@
+name: Aggiorna Listino FantaGD
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Scarica codice repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installa librerie
+        run: pip install requests
+
+      - name: Esegui script di aggiornamento
+        run: python aggiorna.py
+
+      - name: Salva il nuovo listino e storico eventi su GitHub
+        run: |
+          git config --global user.name "FantaGD Bot"
+          git config --global user.email "bot@fantagd.github.io"
+          git add listino.json storico_eventi.json
+          git commit -m "Aggiornamento automatico listino e news" || exit 0
+          git push
