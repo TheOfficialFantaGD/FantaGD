@@ -514,17 +514,74 @@ const SUPABASE_ANON_KEY = 'sb_publishable_RzYi7de7BuJWQcXzDgMctg_gG8ZNScI';
 
   function canCreateAccountAntiSpam() {
     const log = JSON.parse(localStorage.getItem('fgd_reg_timestamps') || '[]');
-    const now = Date.now();
-    const last24h = log.filter(ts => now - ts < 24 * 60 * 60 * 1000);
-    return last24h.length < 2;
+let currentUser = null;
+
+  let db = { giocatori: [], creator: [], news: [] };
+  let currentFilter = 'ALL';
+
+  let appData = {
+    activeLeagueId: 'global',
+    leagues: {
+      global: { id: 'global', name: 'Global Public League', maxBudget: GLOBAL_DEFAULT_BUDGET, players: [], creator: null, captain: null }
+    }
+  };
+
+  const fallbackNews = [
+    { tipo: "VERIFICATION", player: "wPopoff", titolo: "Verified Top 1 Extreme Demon", dettaglio: "Official verification accepted on Pointercrate", punti: 90, data: "Today" },
+    { tipo: "RECORD", player: "Zoink", titolo: "Completed Tidal Wave (100%)", dettaglio: "Main List #1 completion approved", punti: 75, data: "Today" },
+    { tipo: "FAIL", player: "Doggie", titolo: "98% Fail on Grief", dettaglio: "Last jump crash on stream", punti: -5, data: "Yesterday" },
+    { tipo: "RATE", player: "Bli", titolo: "New Mythic Level Rated", dettaglio: "Featured on front page by RobTop", punti: 100, data: "Yesterday" },
+    { tipo: "RECORD", player: "Laysah", titolo: "5x AREDL Extreme Demons", dettaglio: "Weekly grinder cap reached", punti: 30, data: "2 days ago" },
+    { tipo: "FAIL", player: "Trick", titolo: "96% Fail on Amethyst", dettaglio: "Late wave fail", punti: -5, data: "2 days ago" }
+  ];
+
+  const fallbackData = {
+    aggiornato_al: "Today",
+    giocatori: [
+      { nome: "Zoink", prezzo: 45, pointercrate: 1, aredl: 4, underdog: false },
+      { nome: "wPopoff", prezzo: 42, pointercrate: 2, aredl: 12, underdog: false },
+      { nome: "zLevii", prezzo: 38, pointercrate: 3, aredl: 5, underdog: false },
+      { nome: "Trick", prezzo: 38, pointercrate: 4, aredl: 18, underdog: false },
+      { nome: "Netermind", prezzo: 34, pointercrate: 5, aredl: 25, underdog: false },
+      { nome: "Laysah", prezzo: 33, pointercrate: 22, aredl: 1, underdog: false },
+      { nome: "Masked MSS", prezzo: 30, pointercrate: "-", aredl: "-", underdog: false },
+      { nome: "Zeronium", prezzo: 28, pointercrate: 30, aredl: 2, underdog: false },
+      { nome: "Doggie", prezzo: 24, pointercrate: 16, aredl: 30, underdog: false },
+      { nome: "Taiago", prezzo: 14, pointercrate: 35, aredl: 55, underdog: true },
+      { nome: "Maple", prezzo: 11, pointercrate: "-", aredl: 28, underdog: true },
+      { nome: "VoPlat", prezzo: 9, pointercrate: "-", aredl: 95, underdog: true }
+    ],
+    creator: [
+      { nome: "Bli", prezzo: 29 },
+      { nome: "MindCap", prezzo: 28 },
+      { nome: "Kiba", prezzo: 25 },
+      { nome: "onilink", prezzo: 24 },
+      { nome: "Spu7Nix", prezzo: 23 },
+      { nome: "Xender Game", prezzo: 22 },
+      { nome: "Rising Creator", prezzo: 12 }
+    ],
+    news: fallbackNews
+  };
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('auth-error').innerText = '';
+    if (mode === 'login') {
+      document.getElementById('btn-mode-login').classList.add('active');
+      document.getElementById('btn-mode-signup').classList.remove('active');
+      document.getElementById('auth-submit-btn').innerText = 'Login & Play';
+    } else {
+      document.getElementById('btn-mode-signup').classList.add('active');
+      document.getElementById('btn-mode-login').classList.remove('active');
+      document.getElementById('auth-submit-btn').innerText = 'Create Account';
+    }
   }
 
-  function recordAccountCreation() {
-    const log = JSON.parse(localStorage.getItem('fgd_reg_timestamps') || '[]');
-    const now = Date.now();
-    const updated = log.filter(ts => now - ts < 24 * 60 * 60 * 1000);
-    updated.push(now);
-    localStorage.setItem('fgd_reg_timestamps', JSON.stringify(updated));
+  async function hashPassword(password, salt) {
+    const enc = new TextEncoder();
+    const data = enc.encode(password + ":" + salt.toLowerCase());
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
   async function handleAuthSubmit() {
@@ -545,18 +602,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_RzYi7de7BuJWQcXzDgMctg_gG8ZNScI';
     const passHash = await hashPassword(pass, rawUser);
 
     if (authMode === 'signup') {
-      const ans = parseInt(document.getElementById('captcha-answer').value);
-      if (ans !== captchaExpected) {
-        errBox.innerText = "Incorrect security check answer.";
-        generateCaptcha();
-        return;
-      }
-      if (!canCreateAccountAntiSpam()) {
-        errBox.innerText = "Anti-spam limit reached: maximum 2 accounts per device every 24 hours.";
-        return;
-      }
-
-      if (supabaseClient) {
         const { data: existing } = await supabaseClient
           .from('fantagd_users')
           .select('username')
@@ -586,7 +631,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_RzYi7de7BuJWQcXzDgMctg_gG8ZNScI';
           return;
         }
 
-        recordAccountCreation();
         completeLogin(inserted);
       } else {
         const localUsers = JSON.parse(localStorage.getItem('fgd_local_accounts') || '{}');
