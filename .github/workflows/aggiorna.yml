@@ -1,0 +1,27 @@
+name: Aggiornamento Giornaliero FantaGD
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imposta Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installa libreria requests
+        run: pip install requests
+      - name: Esegui script
+        run: python aggiorna.py
+      - name: Salva il listino aggiornato
+        run: |
+          git config --local user.email "bot@fantagd.com"
+          git config --local user.name "FantaGD Bot"
+          git add listino.json
+          git commit -m "Aggiornamento prezzi giornaliero" || exit 0
+          git push
