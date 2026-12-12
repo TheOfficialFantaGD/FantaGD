@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FantaGD - Geometry Dash Fantasy League</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #0044cc;
+      --bg-bottom: #001a66;
+      --panel-bg: #162b75;
+      --panel-dark: #0c1847;
+      --border-black: #060b24;
+      --gd-green: #52ff18;
+      --gd-green-dark: #2ba800;
+      --gd-cyan: #00e5ff;
+      --gd-gold: #ffd000;
+      --gd-red: #ff3b3b;
+      --gd-red-dark: #a80000;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: #ffffff;
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.06) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 2px, transparent 2px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gd-title {
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 2.3rem;
+      letter-spacing: 2px;
+      margin: 0;
+      background: linear-gradient(180deg, #fff700 0%, #ff9900 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 4px 0px #000000) drop-shadow(0px -1px 0px #000000);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cube-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--gd-green);
+      border: 4px solid #000;
+      border-radius: 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 0 rgba(255,255,255,0.5), 0 4px 0 #000;
+      flex-shrink: 0;
+    }
+    .cube-eyes { display: flex; gap: 6px; margin-bottom: 4px; }
+    .cube-eye { width: 7px; height: 7px; background: var(--gd-cyan); border: 2px solid #000; }
+    .cube-mouth { width: 20px; height: 5px; background: var(--gd-cyan); border: 2px solid #000; }
+
+    header {
+      background: var(--panel-bg);
+      border: 4px solid var(--border-black);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 4px 0 rgba(255,255,255,0.2), 0 6px 0 var(--border-black);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .budget-box {
+      background: var(--panel-dark);
+      border: 3px solid var(--border-black);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.5);
+    }
+
+    .orb-icon {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #00e5ff 45%, #0066ff 100%);
+      border: 2px solid #000;
+      vertical-align: middle;
+      box-shadow: 0 0 8px #00e5ff;
+    }
+
+    button {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fff;
+      text-shadow: 1.5px 1.5px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 3px solid #000;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 4px 0 #000;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 1px 0 #000;
+    }
+
+    button.active {
+      background: linear-gradient(180deg, var(--gd-green) 0%, var(--gd-green-dark) 100%);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    .btn-buy {
+      background: linear-gradient(180deg, var(--gd-green) 0%, var(--gd-green-dark) 100%);
+      padding: 8px 14px;
+    }
+
+    .btn-sell {
+      background: linear-gradient(180deg, var(--gd-red) 0%, var(--gd-red-dark) 100%);
+      padding: 8px 14px;
+    }
+
+    .btn-star {
+      background: linear-gradient(180deg, #ffe600 0%, #d97706 100%);
+      padding: 8px 12px;
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 3px solid #000;
+      background: var(--panel-dark);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      box-shadow: inset 0 4px 0 rgba(0,0,0,0.5);
+    }
+    .search::placeholder { color: #7dd3fc; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+      border: 3px solid #000;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.2), 0 5px 0 #000;
+    }
+
+    .player-name {
+      font-size: 1.15rem;
+      text-shadow: 1.5px 1.5px 0 #000;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 2px solid #000;
+      margin-left: 6px;
+      text-shadow: 1px 1px 0 #000;
+      display: inline-block;
+    }
+
+    .underdog { background: #16a34a; color: #fff; }
+    .capitano { background: var(--gd-gold); color: #fff; }
+
+    .rank-tags {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-top: 5px;
+    }
+
+    .price-tag {
+      font-size: 1.1rem;
+      color: var(--gd-cyan);
+      text-shadow: 1.5px 1.5px 0 #000;
+      margin-right: 8px;
+    }
+
+    .status-banner {
+      background: var(--panel-dark);
+      border: 3px solid #000;
+      border-left: 8px solid var(--gd-gold);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      box-shadow: 0 4px 0 #000;
+    }
+
+    .rules-box {
+      background: var(--panel-bg);
+      border: 4px solid #000;
+      border-radius: 16px;
+      padding: 20px;
+      line-height: 1.7;
+      box-shadow: inset 0 4px 0 rgba(255,255,255,0.2), 0 6px 0 #000;
+    }
+
+    .section-title {
+      font-family: 'Luckiest Guy', cursive, sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      color: var(--gd-green);
+      text-shadow: 2px 2px 0 #000;
+      margin: 18px 0 12px 0;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      text-align: center;
+      color: #93c5fd;
+      font-size: 0.85rem;
+      margin-top: 36px;
+      text-shadow: 1px 1px 0 #000;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 class="gd-title">
+        <span class="cube-icon">
+          <span class="cube-eyes"><span class="cube-eye"></span><span class="cube-eye"></span></span>
+          <span class="cube-mouth"></span>
+        </span>
+        FANTAGD
+      </h1>
+      <small id="last-update" style="color:#93c5fd; text-shadow:1px 1px 0 #000;">Loading roster...</small>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="budget-box">
+        <span><span class="orb-icon"></span> <span id="budget" style="color:var(--gd-cyan);">150</span> Orbs</span>
+        <span>|</span>
+        <span>👥 <span id="count-p" style="color:var(--gd-green);">0</span>/6</span>
+        <span>|</span>
+        <span>🛠️ <span id="count-c" style="color:var(--gd-gold);">0</span>/1</span>
+      </div>
+      <button class="btn-reset" onclick="resetSquad()">🔄 Reset</button>
+    </div>
+  </header>
+
+  <div id="api-status" class="status-banner hidden"></div>
+
+  <div class="tabs">
+    <button class="active" onclick="showTab('market', this)">🛒 Players (<span id="tot-market-p">0</span>)</button>
+    <button onclick="showTab('creators', this)">🛠️ Creators (<span id="tot-market-c">0</span>)</button>
+    <button onclick="showTab('squad', this)">🏆 My Squad</button>
+    <button onclick="showTab('rules', this)">📜 Rules</button>
+  </div>
+
+  <div id="tab-market">
+    <input type="text" id="search" class="search" placeholder="🔍 Search player (e.g. Zoink, wPopoff, Laysah)..." oninput="renderMarket()">
+    <div id="player-list" class="grid"></div>
+  </div>
+
+  <div id="tab-creators" class="hidden">
+    <div id="creator-list" class="grid"></div>
+  </div>
+
+  <div id="tab-squad" class="hidden">
+    <div class="section-title">Your 6 Players (⭐ = 2x Captain)</div>
+    <div id="my-squad-players" class="grid"></div>
+    <div class="section-title">Your Creator (Max 1)</div>
+    <div id="my-squad-creator" class="grid"></div>
+  </div>
+
+  <div id="tab-rules" class="hidden">
+    <div class="rules-box">
+      <div class="section-title" style="margin-top:0;">Official Scoring System</div>
+      <ul>
+        <li><b>Squad Rules:</b> 150 Mana Orbs budget, up to 6 Players and 1 Creator.</li>
+        <li><b>Pointercrate:</b> Top 3 (+75 pts) | Top 10 (+50 pts) | Main List 11-75 (+30 pts) | Extended 76-150 (+18 pts)</li>
+        <li><b>AREDL (outside Top 150):</b> +6 pts per Extreme Demon (max 5 per week)</li>
+        <li><b>Challenge / Pemonlist:</b> Top 25 (+20/25 pts) | Ranks 26-100 (+10/12 pts)</li>
+        <li><b>Extra Bonuses:</b> New Level Verification (+40 pts) | First Victor (+15 pts) | Captain (2x Points) | Underdog &lt;15 Orbs (+10%)</li>
+        <li><b>Creator Points:</b> Star Rate (+15) | Featured (+25) | Epic (+40) | Legendary (+65) | Mythic (+100)</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>Unofficial fan-made project, not affiliated with RobTop Games.</footer>
+</div>
+
+<script>
+  const MAX_BUDGET = 150;
+  const MAX_PLAYERS = 6;
+  const MAX_CREATORS = 1;
+
+  let db = { players: [], creators: [] };
+
+  function loadSafeState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('fantagd_save_en'));
+      if (!raw || !Array.isArray(raw.players)) throw new Error();
+      const validPlayers = raw.players.slice(0, MAX_PLAYERS);
+      const validCreator = raw.creator && typeof raw.creator.price === 'number' ? raw.creator : null;
+      const spentPlayers = validPlayers.reduce((acc, p) => acc + (Number(p.price) || 0), 0);
+      const spentCreator = validCreator ? (Number(validCreator.price) || 0) : 0;
+      const recalculatedBudget = MAX_BUDGET - spentPlayers - spentCreator;
+      if (recalculatedBudget < 0) throw new Error();
+      return {
+        budget: recalculatedBudget,
+        players: validPlayers,
+        creator: validCreator,
+        captain: validPlayers.some(p => p.name === raw.captain) ? raw.captain : (validPlayers[0]?.name || null)
+      };
+    } catch {
+      return { budget: MAX_BUDGET, players: [], creator: null, captain: null };
+    }
+  }
+
+  let state = loadSafeState();
+
+  const fallbackData = {
+    updated_at: "Starter Roster (Run GitHub Actions for live API data)",
+    players: [
+      { name: "Zoink", price: 45, pointercrate: 1, aredl: 4, underdog: false },
+      { name: "wPopoff", price: 42, pointercrate: 2, aredl: 12, underdog: false },
+      { name: "zLevii", price: 38, pointercrate: 3, aredl: 5, underdog: false },
+      { name: "Trick", price: 38, pointercrate: 4, aredl: 18, underdog: false },
+      { name: "Netermind", price: 34, pointercrate: 5, aredl: 25, underdog: false },
+      { name: "Laysah", price: 33, pointercrate: 22, aredl: 1, underdog: false },
+      { name: "Masked MSS", price: 30, pointercrate: "-", aredl: 40, underdog: false },
+      { name: "Sharkified", price: 29, pointercrate: 7, aredl: 33, underdog: false },
+      { name: "Zeronium", price: 28, pointercrate: 31, aredl: 2, underdog: false },
+      { name: "Doggie", price: 24, pointercrate: 16, aredl: 30, underdog: false },
+      { name: "pizi", price: 22, pointercrate: 9, aredl: 45, underdog: false },
+      { name: "plimbus", price: 19, pointercrate: "-", aredl: 8, underdog: false },
+      { name: "Taiago", price: 14, pointercrate: 35, aredl: 55, underdog: true },
+      { name: "Maple", price: 11, pointercrate: "-", aredl: 28, underdog: true },
+      { name: "VoPlat", price: 9, pointercrate: "-", aredl: 95, underdog: true }
+    ],
+    creators: [
+      { name: "Bli", price: 29 },
+      { name: "MindCap", price: 28 },
+      { name: "Kiba", price: 25 },
+      { name: "onilink", price: 24 },
+      { name: "Serponge", price: 22 },
+      { name: "JonathanGD", price: 21 },
+      { name: "FunnyGame", price: 20 },
+      { name: "Xender Game", price: 19 },
+      { name: "Spu7Nix", price: 18 },
+      { name: "Rising Creator", price: 12 }
+    ]
+  };
+
+  async function init() {
+    const banner = document.getElementById('api-status');
+    try {
+      const res = await fetch('listino.json?t=' + Date.now());
+      if (!res.ok) throw new Error("listino.json not found");
+      const json = await res.json();
+      const rawPlayers = json.players || json.giocatori || [];
+      const rawCreators = json.creators || json.creator || [];
+      if (rawPlayers.length === 0) throw new Error("Empty roster");
+      db = {
+        updated_at: json.updated_at || json.aggiornato_al || "Live",
+        players: rawPlayers.map(p => ({
+          name: p.name || p.nome,
+          price: Number(p.price ?? p.prezzo),
+          pointercrate: p.pointercrate ?? "-",
+          aredl: p.aredl ?? "-",
+          underdog: Boolean(p.underdog)
+        })),
+        creators: rawCreators.map(c => ({
+          name: c.name || c.nome,
+          price: Number(c.price ?? c.prezzo)
+        }))
+      };
+      banner.classList.add('hidden');
+    } catch (e) {
+      db = fallbackData;
+      banner.classList.remove('hidden');
+      banner.innerHTML = "ℹ️ Showing starter roster. To unlock 150+ live API players, go to GitHub → <b>Actions</b> → <b>Aggiornamento Giornaliero FantaGD</b> → click <b>Run workflow</b>.";
+    }
+    document.getElementById('last-update').innerText = "Updated: " + db.updated_at;
+    save();
+  }
+
+  function save() {
+    const spentPlayers = state.players.reduce((acc, p) => acc + Number(p.price), 0);
+    const spentCreator = state.creator ? Number(state.creator.price) : 0;
+    state.budget = MAX_BUDGET - spentPlayers - spentCreator;
+    localStorage.setItem('fantagd_save_en', JSON.stringify(state));
+    updateUI();
+  }
+
+  function resetSquad() {
+    if (!confirm("Reset your squad and restore 150 Mana Orbs?")) return;
+    state = { budget: MAX_BUDGET, players: [], creator: null, captain: null };
+    save();
+  }
+
+  function buyPlayer(name) {
+    if (state.players.length >= MAX_PLAYERS) return alert("Limit reached: maximum 6 players!");
+    const p = db.players.find(x => x.name === name);
+    if (!p) return;
+    if (state.players.some(x => x.name === name)) return alert("Player already in your squad!");
+    if (state.budget < Number(p.price)) return alert("Not enough Mana Orbs!");
+    state.players.push(p);
+    if (!state.captain) state.captain = p.name;
+    save();
+  }
+
+  function sellPlayer(name) {
+    const idx = state.players.findIndex(x => x.name === name);
+    if (idx === -1) return;
+    state.players.splice(idx, 1);
+    if (state.captain === name) state.captain = state.players[0]?.name || null;
+    save();
+  }
+
+  function buyCreator(name) {
+    if (state.creator !== null) return alert("Maximum 1 Creator allowed! Sell your current Creator first.");
+    const c = db.creators.find(x => x.name === name);
+    if (!c) return;
+    if (state.budget < Number(c.price)) return alert("Not enough Mana Orbs!");
+    state.creator = c;
+    save();
+  }
+
+  function sellCreator() {
+    if (!state.creator) return;
+    state.creator = null;
+    save();
+  }
+
+  function setCaptain(name) {
+    state.captain = name;
+    save();
+  }
+
+  function renderMarket() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const box = document.getElementById('player-list');
+    const fullSquad = state.players.length >= MAX_PLAYERS;
+    const filtered = db.players.filter(p => p.name.toLowerCase().includes(q));
+    document.getElementById('tot-market-p').innerText = db.players.length;
+
+    box.innerHTML = filtered.map(p => {
+      const owned = state.players.some(x => x.name === p.name);
+      const disabled = fullSquad || state.budget < Number(p.price);
+      const safeName = p.name.replace(/'/g, "\'");
+      return `<div class="card">
+        <div>
+          <strong class="player-name">${p.name}</strong> ${p.underdog ? '<span class="badge underdog">+10%</span>' : ''}
+          <div class="rank-tags">PC: #${p.pointercrate} | AREDL: #${p.aredl}</div>
+        </div>
+        <div style="white-space:nowrap; display:flex; align-items:center;">
+          <span class="price-tag"><span class="orb-icon"></span> ${p.price}</span>
+          ${owned ? `<button class="btn-sell" onclick="sellPlayer('${safeName}')">Sell</button>`
+                  : `<button class="btn-buy" onclick="buyPlayer('${safeName}')" ${disabled ? 'disabled' : ''}>Buy</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateUI() {
+    document.getElementById('budget').innerText = state.budget;
+    document.getElementById('count-p').innerText = state.players.length;
+    document.getElementById('count-c').innerText = state.creator ? 1 : 0;
+    document.getElementById('tot-market-c').innerText = db.creators.length;
+    renderMarket();
+
+    const fullCreator = state.creator !== null;
+    document.getElementById('creator-list').innerHTML = db.creators.map(c => {
+      const owned = state.creator?.name === c.name;
+      const disabled = fullCreator || state.budget < Number(c.price);
+      const safeName = c.name.replace(/'/g, "\'");
+      return `<div class="card">
+        <strong class="player-name">${c.name}</strong>
+        <div style="white-space:nowrap; display:flex; align-items:center;">
+          <span class="price-tag"><span class="orb-icon"></span> ${c.price}</span>
+          ${owned ? `<button class="btn-sell" onclick="sellCreator()">Sell</button>`
+                  : `<button class="btn-buy" onclick="buyCreator('${safeName}')" ${disabled ? 'disabled' : ''}>Buy</button>`}
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('my-squad-players').innerHTML = state.players.length ? state.players.map(p => {
+      const safeName = p.name.replace(/'/g, "\'");
+      return `<div class="card">
+        <div>
+          <strong class="player-name">${p.name}</strong> ${state.captain === p.name ? '<span class="badge capitano">⭐ 2X</span>' : ''}
+        </div>
+        <div style="white-space:nowrap; display:flex; gap:6px;">
+          ${state.captain !== p.name ? `<button class="btn-star" onclick="setCaptain('${safeName}')">⭐</button>` : ''}
+          <button class="btn-sell" onclick="sellPlayer('${safeName}')">Sell</button>
+        </div>
+      </div>`;
+    }).join('') : '<p style="color:#93c5fd">No players signed yet (0/6).</p>';
+
+    document.getElementById('my-squad-creator').innerHTML = state.creator ? `
+      <div class="card">
+        <strong class="player-name">${state.creator.name}</strong>
+        <button class="btn-sell" onclick="sellCreator()">Sell</button>
+      </div>` : '<p style="color:#93c5fd">No creator signed yet (0/1).</p>';
+  }
+
+  function showTab(id, btn) {
+    ['market', 'creators', 'squad', 'rules'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+    document.getElementById('tab-' + id).classList.remove('hidden');
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  init();
+</script>
+</body>
+</html>
