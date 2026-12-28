@@ -1,5 +1,5 @@
 {
-  "aggiornato_al": "2026-12-27 02:44",
+  "aggiornato_al": "2026-12-28 02:49",
   "giocatori": [
     {
       "nome": "Slaughter",
@@ -25,9 +25,9 @@
       "nome": "Conical",
       "prezzo": 42,
       "pointercrate": 82,
-      "aredl": 70,
+      "aredl": 69,
       "pemonlist": "-",
-      "challengelist": 20,
+      "challengelist": 13,
       "ill": "-",
       "underdog": false
     },
@@ -82,7 +82,7 @@
       "underdog": false
     },
     {
-      "nome": "[SARK] Netermind",
+      "nome": "[TCD] Trick",
       "prezzo": 39,
       "pointercrate": 4,
       "aredl": "-",
@@ -92,7 +92,7 @@
       "underdog": false
     },
     {
-      "nome": "[TCD] Trick",
+      "nome": "[SARK] Netermind",
       "prezzo": 39,
       "pointercrate": 5,
       "aredl": "-",
@@ -222,6 +222,16 @@
       "underdog": false
     },
     {
+      "nome": "Rain",
+      "prezzo": 38,
+      "pointercrate": 52,
+      "aredl": 80,
+      "pemonlist": "-",
+      "challengelist": "-",
+      "ill": "-",
+      "underdog": false
+    },
+    {
       "nome": "[TCD] Doggie",
       "prezzo": 37,
       "pointercrate": 16,
@@ -262,20 +272,10 @@
       "underdog": false
     },
     {
-      "nome": "Rain",
-      "prezzo": 37,
-      "pointercrate": 57,
-      "aredl": 80,
-      "pemonlist": "-",
-      "challengelist": "-",
-      "ill": "-",
-      "underdog": false
-    },
-    {
       "nome": "DNM121",
       "prezzo": 37,
       "pointercrate": 96,
-      "aredl": 41,
+      "aredl": 39,
       "pemonlist": "-",
       "challengelist": "-",
       "ill": "-",
@@ -372,7 +372,7 @@
       "underdog": false
     },
     {
-      "nome": "[COMET] Kaza",
+      "nome": "[FOWL] Hqmy",
       "prezzo": 35,
       "pointercrate": 29,
       "aredl": "-",
@@ -382,7 +382,7 @@
       "underdog": false
     },
     {
-      "nome": "[CREAM] Serpentical",
+      "nome": "[COMET] Kaza",
       "prezzo": 35,
       "pointercrate": 30,
       "aredl": "-",
@@ -392,7 +392,7 @@
       "underdog": false
     },
     {
-      "nome": "[gmccl] karkito",
+      "nome": "[CREAM] Serpentical",
       "prezzo": 35,
       "pointercrate": 31,
       "aredl": "-",
@@ -402,7 +402,7 @@
       "underdog": false
     },
     {
-      "nome": "Laniakea",
+      "nome": "[gmccl] karkito",
       "prezzo": 35,
       "pointercrate": 32,
       "aredl": "-",
@@ -442,7 +442,7 @@
       "underdog": false
     },
     {
-      "nome": "[IQB7] Whizkid05",
+      "nome": "Laniakea",
       "prezzo": 34,
       "pointercrate": 33,
       "aredl": "-",
@@ -452,7 +452,7 @@
       "underdog": false
     },
     {
-      "nome": "[FOWL] Hqmy",
+      "nome": "[IQB7] Whizkid05",
       "prezzo": 34,
       "pointercrate": 34,
       "aredl": "-",
@@ -752,7 +752,7 @@
       "underdog": false
     },
     {
-      "nome": "Doladdack",
+      "nome": "Chubs Dubs",
       "prezzo": 33,
       "pointercrate": "-",
       "aredl": 27,
@@ -762,7 +762,7 @@
       "underdog": false
     },
     {
-      "nome": "Chubs Dubs",
+      "nome": "Doladdack",
       "prezzo": 33,
       "pointercrate": "-",
       "aredl": 28,
@@ -902,16 +902,6 @@
       "underdog": false
     },
     {
-      "nome": "[TCD] Cursed",
-      "prezzo": 32,
-      "pointercrate": 52,
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": "-",
-      "ill": "-",
-      "underdog": false
-    },
-    {
       "nome": "[SPQR] zStucc",
       "prezzo": 32,
       "pointercrate": 89,
@@ -945,7 +935,7 @@
       "nome": "Hipo",
       "prezzo": 32,
       "pointercrate": "-",
-      "aredl": 39,
+      "aredl": 40,
       "pemonlist": "-",
       "challengelist": "-",
       "ill": "-",
@@ -955,7 +945,7 @@
       "nome": "pizi",
       "prezzo": 32,
       "pointercrate": "-",
-      "aredl": 40,
+      "aredl": 41,
       "pemonlist": "-",
       "challengelist": "-",
       "ill": "-",
@@ -1062,7 +1052,7 @@
       "underdog": false
     },
     {
-      "nome": "[910] Stefan Boss",
+      "nome": "[TCD] Cursed",
       "prezzo": 31,
       "pointercrate": 53,
       "aredl": "-",
@@ -1072,7 +1062,7 @@
       "underdog": false
     },
     {
-      "nome": "[GDMI] KJ8ishere",
+      "nome": "[910] Stefan Boss",
       "prezzo": 31,
       "pointercrate": 54,
       "aredl": "-",
@@ -1082,7 +1072,7 @@
       "underdog": false
     },
     {
-      "nome": "[FAX] Hover",
+      "nome": "[GDMI] KJ8ishere",
       "prezzo": 31,
       "pointercrate": 55,
       "aredl": "-",
@@ -1092,9 +1082,19 @@
       "underdog": false
     },
     {
-      "nome": "[FOWL] geodom",
+      "nome": "[FAX] Hover",
       "prezzo": 31,
       "pointercrate": 56,
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": "-",
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "[FOWL] geodom",
+      "prezzo": 31,
+      "pointercrate": 57,
       "aredl": "-",
       "pemonlist": "-",
       "challengelist": "-",
@@ -1172,7 +1172,7 @@
       "underdog": false
     },
     {
-      "nome": "Lelzi",
+      "nome": "Nino Nakano",
       "prezzo": 31,
       "pointercrate": "-",
       "aredl": 60,
@@ -1182,7 +1182,7 @@
       "underdog": false
     },
     {
-      "nome": "Nino Nakano",
+      "nome": "Lelzi",
       "prezzo": 31,
       "pointercrate": "-",
       "aredl": 61,
@@ -1255,7 +1255,7 @@
       "nome": "Scotchtape",
       "prezzo": 31,
       "pointercrate": "-",
-      "aredl": 69,
+      "aredl": 70,
       "pemonlist": "-",
       "challengelist": "-",
       "ill": "-",
@@ -1412,7 +1412,7 @@
       "underdog": false
     },
     {
-      "nome": "ultrakawaHD",
+      "nome": "Crimsonking22",
       "prezzo": 30,
       "pointercrate": "-",
       "aredl": 75,
@@ -1422,7 +1422,7 @@
       "underdog": false
     },
     {
-      "nome": "notTheGolden",
+      "nome": "ultrakawaHD",
       "prezzo": 30,
       "pointercrate": "-",
       "aredl": 76,
@@ -1432,7 +1432,7 @@
       "underdog": false
     },
     {
-      "nome": "Crimsonking22",
+      "nome": "notTheGolden",
       "prezzo": 30,
       "pointercrate": "-",
       "aredl": 77,
@@ -1752,7 +1752,7 @@
       "underdog": false
     },
     {
-      "nome": "evil",
+      "nome": "Kopre",
       "prezzo": 29,
       "pointercrate": "-",
       "aredl": 98,
@@ -1762,7 +1762,7 @@
       "underdog": false
     },
     {
-      "nome": "Kopre",
+      "nome": "evil",
       "prezzo": 29,
       "pointercrate": "-",
       "aredl": 99,
@@ -2217,7 +2217,7 @@
       "pointercrate": "-",
       "aredl": "-",
       "pemonlist": "-",
-      "challengelist": 13,
+      "challengelist": 14,
       "ill": "-",
       "underdog": false
     },
@@ -2227,22 +2227,12 @@
       "pointercrate": "-",
       "aredl": "-",
       "pemonlist": "-",
-      "challengelist": 14,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "cavez",
-      "prezzo": 27,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
       "challengelist": 15,
       "ill": "-",
       "underdog": false
     },
     {
-      "nome": "Yossarian",
+      "nome": "cavez",
       "prezzo": 27,
       "pointercrate": "-",
       "aredl": "-",
@@ -2262,7 +2252,7 @@
       "underdog": false
     },
     {
-      "nome": "VoltrixAce",
+      "nome": "Yossarian",
       "prezzo": 27,
       "pointercrate": "-",
       "aredl": "-",
@@ -2272,7 +2262,7 @@
       "underdog": false
     },
     {
-      "nome": "jake",
+      "nome": "VoltrixAce",
       "prezzo": 27,
       "pointercrate": "-",
       "aredl": "-",
@@ -2398,6 +2388,16 @@
       "aredl": "-",
       "pemonlist": 35,
       "challengelist": "-",
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "jake",
+      "prezzo": 26,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 20,
       "ill": "-",
       "underdog": false
     },
@@ -2732,7 +2732,7 @@
       "underdog": false
     },
     {
-      "nome": "zLunar",
+      "nome": "teraaa",
       "prezzo": 24,
       "pointercrate": "-",
       "aredl": "-",
@@ -2742,12 +2742,12 @@
       "underdog": false
     },
     {
-      "nome": "teraaa",
+      "nome": "zLunar",
       "prezzo": 24,
       "pointercrate": "-",
       "aredl": "-",
       "pemonlist": "-",
-      "challengelist": 38,
+      "challengelist": 39,
       "ill": "-",
       "underdog": false
     },
@@ -2962,7 +2962,7 @@
       "underdog": false
     },
     {
-      "nome": "something1121",
+      "nome": "Sailers",
       "prezzo": 22,
       "pointercrate": "-",
       "aredl": "-",
@@ -2972,7 +2972,7 @@
       "underdog": false
     },
     {
-      "nome": "Sailers",
+      "nome": "something1121",
       "prezzo": 22,
       "pointercrate": "-",
       "aredl": "-",
@@ -2992,7 +2992,7 @@
       "underdog": false
     },
     {
-      "nome": "Jamie",
+      "nome": "IAmNot60hz",
       "prezzo": 22,
       "pointercrate": "-",
       "aredl": "-",
@@ -3002,7 +3002,7 @@
       "underdog": false
     },
     {
-      "nome": "IAmNot60hz",
+      "nome": "Jamie",
       "prezzo": 22,
       "pointercrate": "-",
       "aredl": "-",
@@ -3422,7 +3422,7 @@
       "underdog": false
     },
     {
-      "nome": "Denni",
+      "nome": "Conix",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3442,17 +3442,7 @@
       "underdog": false
     },
     {
-      "nome": "jacksonamore",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "Ellie",
+      "nome": "robon",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3472,7 +3462,7 @@
       "underdog": false
     },
     {
-      "nome": "humptwe",
+      "nome": "Ellie",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3482,7 +3472,37 @@
       "underdog": false
     },
     {
-      "nome": "robon",
+      "nome": "Denni",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "Tihra",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "ddamian",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "jacksonamore",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3512,57 +3532,7 @@
       "underdog": false
     },
     {
-      "nome": "Conix",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "ddamian",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
       "nome": "Doggie",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "Tihra",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "Jonah",
-      "prezzo": 19,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 71,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "Nev9",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3582,7 +3552,37 @@
       "underdog": false
     },
     {
+      "nome": "Jonah",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
       "nome": "kirtricky",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "humptwe",
+      "prezzo": 19,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 71,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "Nev9",
       "prezzo": 19,
       "pointercrate": "-",
       "aredl": "-",
@@ -3742,7 +3742,7 @@
       "underdog": false
     },
     {
-      "nome": "nybia",
+      "nome": "VovanPo",
       "prezzo": 17,
       "pointercrate": "-",
       "aredl": "-",
@@ -3752,7 +3752,7 @@
       "underdog": false
     },
     {
-      "nome": "VovanPo",
+      "nome": "nybia",
       "prezzo": 17,
       "pointercrate": "-",
       "aredl": "-",
@@ -3762,27 +3762,7 @@
       "underdog": false
     },
     {
-      "nome": "Mardo",
-      "prezzo": 17,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 92,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "Ekskriptn",
-      "prezzo": 17,
-      "pointercrate": "-",
-      "aredl": "-",
-      "pemonlist": "-",
-      "challengelist": 92,
-      "ill": "-",
-      "underdog": false
-    },
-    {
-      "nome": "telepracity",
+      "nome": "hstorm",
       "prezzo": 17,
       "pointercrate": "-",
       "aredl": "-",
@@ -3802,7 +3782,7 @@
       "underdog": false
     },
     {
-      "nome": "hstorm",
+      "nome": "Ekskriptn",
       "prezzo": 17,
       "pointercrate": "-",
       "aredl": "-",
@@ -3813,6 +3793,26 @@
     },
     {
       "nome": "PDarkyy",
+      "prezzo": 17,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 92,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "telepracity",
+      "prezzo": 17,
+      "pointercrate": "-",
+      "aredl": "-",
+      "pemonlist": "-",
+      "challengelist": 92,
+      "ill": "-",
+      "underdog": false
+    },
+    {
+      "nome": "Mardo",
       "prezzo": 17,
       "pointercrate": "-",
       "aredl": "-",
@@ -3901,7 +3901,7 @@
       "punti": 40,
       "url": "https://www.youtube.com/watch?v=gB8slBPlOjc",
       "data": "Recent",
-      "timestamp": 1798339466
+      "timestamp": 1798426141
     },
     {
       "id": "pc_ver_730",
@@ -3914,7 +3914,7 @@
       "punti": 40,
       "url": "https://www.youtube.com/watch?v=FgjOM0ef1N8",
       "data": "Recent",
-      "timestamp": 1798339466
+      "timestamp": 1798426141
     },
     {
       "id": "pc_ver_698",
@@ -3927,7 +3927,7 @@
       "punti": 40,
       "url": "https://www.youtube.com/watch?v=3CoEaH1CM7o",
       "data": "Recent",
-      "timestamp": 1798339466
+      "timestamp": 1798426141
     },
     {
       "id": "pc_ver_635",
@@ -3940,7 +3940,7 @@
       "punti": 40,
       "url": "https://www.youtube.com/watch?v=CELNmHwln_c",
       "data": "Recent",
-      "timestamp": 1798339466
+      "timestamp": 1798426141
     },
     {
       "id": "pc_ver_623",
@@ -3953,7 +3953,7 @@
       "punti": 40,
       "url": "https://www.youtube.com/watch?v=4lfkzz1VCbA",
       "data": "Recent",
-      "timestamp": 1798339466
+      "timestamp": 1798426141
     },
     {
       "id": "pc_rec_2",
@@ -3966,7 +3966,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=C3fByo54Xuw",
       "data": "Recent",
-      "timestamp": 1798339467
+      "timestamp": 1798426142
     },
     {
       "id": "pc_rec_3",
@@ -3979,7 +3979,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=jnXErknrLUs",
       "data": "Recent",
-      "timestamp": 1798339467
+      "timestamp": 1798426142
     },
     {
       "id": "pc_rec_5",
@@ -3992,7 +3992,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=XcwZxm7DpXE",
       "data": "Recent",
-      "timestamp": 1798339467
+      "timestamp": 1798426143
     },
     {
       "id": "pc_rec_6",
@@ -4005,7 +4005,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=48e_zQJvyUA",
       "data": "Recent",
-      "timestamp": 1798339468
+      "timestamp": 1798426143
     },
     {
       "id": "pc_rec_7",
@@ -4018,7 +4018,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=iWBJu3n07Y4",
       "data": "Recent",
-      "timestamp": 1798339468
+      "timestamp": 1798426144
     },
     {
       "id": "pc_rec_8",
@@ -4031,7 +4031,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=FhMOfGu2Jt0",
       "data": "Recent",
-      "timestamp": 1798339469
+      "timestamp": 1798426144
     },
     {
       "id": "pc_rec_9",
@@ -4044,7 +4044,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=J_WjW0Lme7M",
       "data": "Recent",
-      "timestamp": 1798339469
+      "timestamp": 1798426145
     },
     {
       "id": "pc_rec_10",
@@ -4057,7 +4057,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=AcoT0FoIomg",
       "data": "Recent",
-      "timestamp": 1798339469
+      "timestamp": 1798426145
     },
     {
       "id": "pc_rec_11",
@@ -4070,7 +4070,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=6I7bR3WoDtA",
       "data": "Recent",
-      "timestamp": 1798339470
+      "timestamp": 1798426145
     },
     {
       "id": "pc_rec_12",
@@ -4083,7 +4083,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=vx9Rqse-YPM",
       "data": "Recent",
-      "timestamp": 1798339470
+      "timestamp": 1798426146
     },
     {
       "id": "pc_rec_13",
@@ -4096,7 +4096,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=HTTauyxVu_E",
       "data": "Recent",
-      "timestamp": 1798339471
+      "timestamp": 1798426146
     },
     {
       "id": "pc_rec_15",
@@ -4109,7 +4109,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=OrMd_7g6suw",
       "data": "Recent",
-      "timestamp": 1798339471
+      "timestamp": 1798426147
     },
     {
       "id": "pc_rec_16",
@@ -4122,7 +4122,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=88E13pOrhG0",
       "data": "Recent",
-      "timestamp": 1798339471
+      "timestamp": 1798426147
     },
     {
       "id": "pc_rec_17",
@@ -4135,7 +4135,7 @@
       "punti": 18,
       "url": "https://everyplay.com/videos/27949598",
       "data": "Recent",
-      "timestamp": 1798339472
+      "timestamp": 1798426148
     },
     {
       "id": "pc_rec_18",
@@ -4148,7 +4148,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=6ZwL9MhmfmM",
       "data": "Recent",
-      "timestamp": 1798339472
+      "timestamp": 1798426148
     },
     {
       "id": "pc_rec_19",
@@ -4161,7 +4161,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=GfW23rB7ssY",
       "data": "Recent",
-      "timestamp": 1798339473
+      "timestamp": 1798426149
     },
     {
       "id": "pc_rec_21",
@@ -4174,7 +4174,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=7omjYH5ghIs",
       "data": "Recent",
-      "timestamp": 1798339473
+      "timestamp": 1798426149
     },
     {
       "id": "pc_rec_22",
@@ -4187,7 +4187,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=wgBB4wHx3wE",
       "data": "Recent",
-      "timestamp": 1798339474
+      "timestamp": 1798426150
     },
     {
       "id": "pc_rec_23",
@@ -4200,7 +4200,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=VXvWsn0GZXE",
       "data": "Recent",
-      "timestamp": 1798339474
+      "timestamp": 1798426150
     },
     {
       "id": "pc_rec_24",
@@ -4213,7 +4213,7 @@
       "punti": 18,
       "url": "https://www.youtube.com/watch?v=me7SX_YC1vs",
       "data": "Recent",
-      "timestamp": 1798339474
+      "timestamp": 1798426151
     }
   ]
 }
